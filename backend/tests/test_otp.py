@@ -307,7 +307,8 @@ def test_demo_mode_signs_in_every_role_and_shows_the_code(anon, settings, admin_
         assert r.status_code == 200 and r.data['user']['role'] == role and client_for(User.objects.get(pk=r.data['user']['id'])).get('/api/me/').status_code == 200
     assert AuditLog.objects.filter(action='auth.demo_login').count() == 4
     r = anon.post(REQ, {'identifier': 'client@test.dev'}, format='json')
-    assert r.data['demo_code'] == sent[0]['code']
+    assert r.status_code == 200 and len(r.data['demo_code']) == 6 and r.data['demo_code'].isdigit()
+    assert sent == []  # Demo mode must not require or attempt SMTP delivery.
 
 
 def test_demo_login_needs_a_known_role_and_loaded_data(anon, settings):
