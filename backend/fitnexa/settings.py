@@ -259,7 +259,7 @@ EMAIL_IS_SMTP = EMAIL_BACKEND.endswith('smtp.EmailBackend')
 EMAIL_IS_BREVO = EMAIL_PROVIDER == 'brevo' and EMAIL_BACKEND == 'fitnexa.email_backends.BrevoEmailBackend' and bool(BREVO_API_KEY and BREVO_SENDER_EMAIL)
 EMAIL_IS_CONFIGURED = EMAIL_IS_SMTP or EMAIL_IS_BREVO
 # The From address must match a sender verified with the selected provider.
-_default_sender = BREVO_SENDER_EMAIL if EMAIL_PROVIDER == 'brevo' else EMAIL_HOST_USER
+_default_sender = BREVO_SENDER_EMAIL if EMAIL_PROVIDER in ('brevo', 'brevo_smtp') else EMAIL_HOST_USER
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', f'Flexoryn AI <{_default_sender}>' if '@' in _default_sender else 'Flexoryn AI <no-reply@flexoryn.local>')
 EMAIL_REPLY_TO = env('EMAIL_REPLY_TO')
 SERVER_EMAIL = env('SERVER_EMAIL', DEFAULT_FROM_EMAIL)
