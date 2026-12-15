@@ -6,6 +6,13 @@ Flexoryn AI joins two things gyms usually run separately: managing members, trai
 
 Built as a final-year project by **Ayyappadas TV**, B.Sc. Computer Technology, Sri Ramakrishna College of Arts and Science, Coimbatore.
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ayyappadastv05/FLEXORYN-AI)
+
+**Try it on your computer:** install Python 3.11+ and Node 18+, then double-click `run.bat` (Windows) or run `bash run.sh` (Mac/Linux). It opens http://localhost:5173. Demo password for every account: `FitNexa@Demo2026` (for example `admin`, `trainer`, `tech` and `client` demo accounts listed in `START_HERE`/`docs/USER_GUIDE.md`).
+**Put it online:** see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (one Docker image, Render blueprint included).
+
+Highlights: QR-based machine maintenance with a 5-digit backup number, AI-assisted (never AI-decided) plan changes, camera-based Home Workout with 71 exercises, email-code sign-in, emailed PDF receipts.
+
 ## What is inside
 
 | Part | Technology |
