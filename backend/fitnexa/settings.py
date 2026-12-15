@@ -230,18 +230,20 @@ OTP_RESEND_SECONDS = int(env('OTP_RESEND_SECONDS', '30'))
 # Fill EMAIL_HOST, EMAIL_HOST_USER and EMAIL_HOST_PASSWORD and the server sends real mail, in development too.
 # With none of them set, development prints each message in the server log (console) so you can still read the code.
 # Production must have SMTP set up: `manage.py check --deploy` fails if it does not, and `manage.py test_email --to you@example.com` proves it.
-EMAIL_HOST = env('EMAIL_HOST', 'localhost')
-EMAIL_HOST_USER = env('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD').replace(' ', '')   # Gmail shows app passwords in groups of four with spaces
-EMAIL_USE_SSL = env_bool('EMAIL_USE_SSL', False)                      # implicit TLS, usually port 465
-EMAIL_PORT = int(env('EMAIL_PORT', '465' if EMAIL_USE_SSL else '587'))
-EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', not EMAIL_USE_SSL)          # STARTTLS, usually port 587
-EMAIL_TIMEOUT = int(env('EMAIL_TIMEOUT', '10'))
-if EMAIL_USE_SSL and EMAIL_USE_TLS:
-    raise ImproperlyConfigured('Set only one of EMAIL_USE_TLS (port 587) and EMAIL_USE_SSL (port 465).')
-_smtp_ready = bool(EMAIL_HOST_USER and EMAIL_HOST_PASSWORD)
-# Brevo uses its HTTPS API, so it works on Render Free without SMTP ports.
+# Email provider selection. On Render Free, Gmail SMTP ports 465/587 are blocked.
+# Brevo SMTP on port 2525 is an SMTP-compatible alternative; it does not require the HTTP API key.
 EMAIL_PROVIDER = env('EMAIL_PROVIDER', 'smtp').strip().lower()
+_brevo_smtp = EMAIL_PROVIDER == 'brevo_smtp'
+EMAIL_HOST = env('EMAIL_HOST', 'smtp-relay.brevo.com' if _brevo_smtp else 'localhost')
+EMAIL_HOST_USER = env('EMAIL_HOST_USER')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD').replace(' ', '')   # remove spaces copied from grouped app passwords
+EMAIL_USE_SSL = env_bool('EMAIL_USE_SSL', False)                      # implicit TLS, normally port 465
+EMAIL_PORT = int(env('EMAIL_PORT', '2525' if _brevo_smtp else ('465' if EMAIL_USE_SSL else '587')))
+EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', not EMAIL_USE_SSL)          # STARTTLS; use true for Brevo port 2525
+EMAIL_TIMEOUT = int(env('EMAIL_TIMEOUT', '15'))
+if EMAIL_USE_SSL and EMAIL_USE_TLS:
+    raise ImproperlyConfigured('Set only one of EMAIL_USE_TLS and EMAIL_USE_SSL.')
+_smtp_ready = bool(EMAIL_HOST_USER and EMAIL_HOST_PASSWORD)
 BREVO_API_KEY = env('BREVO_API_KEY')
 BREVO_SENDER_EMAIL = env('BREVO_SENDER_EMAIL', EMAIL_HOST_USER)
 BREVO_SENDER_NAME = env('BREVO_SENDER_NAME', 'Flexoryn AI')
