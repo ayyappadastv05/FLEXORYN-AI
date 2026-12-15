@@ -1,0 +1,39 @@
+# The website is the Vite + React app in frontend/. The Django API in backend/ is hosted separately
+# (see render.yaml / docs/DEPLOYMENT.md); point the site at it with the VITE_API_BASE_URL environment variable.
+[build]
+  base = "frontend"
+  # Install dependencies (including dev tools like Vite) before building, so the build never depends on a pre-installed node_modules.
+  command = "npm ci --include=dev && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: every unknown path loads index.html so React Router can handle /login, /admin/..., /scan/:token, etc.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
