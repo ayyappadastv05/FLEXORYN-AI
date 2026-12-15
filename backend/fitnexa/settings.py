@@ -246,6 +246,13 @@ EMAIL_IS_SMTP = EMAIL_BACKEND.endswith('smtp.EmailBackend')
 # The "From" address must be one your provider allows (for Gmail it is the account itself).
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', f'Flexoryn AI <{EMAIL_HOST_USER}>' if '@' in EMAIL_HOST_USER else 'Flexoryn AI <no-reply@flexoryn.local>')
 EMAIL_REPLY_TO = env('EMAIL_REPLY_TO')
+# Brevo transactional email uses HTTPS (port 443), compatible with Render Free.
+EMAIL_PROVIDER = env('EMAIL_PROVIDER', 'smtp').strip().lower()
+BREVO_API_KEY = env('BREVO_API_KEY')
+BREVO_SENDER_EMAIL = env('BREVO_SENDER_EMAIL', EMAIL_HOST_USER)
+BREVO_SENDER_NAME = env('BREVO_SENDER_NAME', 'Flexoryn AI')
+EMAIL_IS_BREVO = EMAIL_PROVIDER == 'brevo' and bool(BREVO_API_KEY and BREVO_SENDER_EMAIL)
+EMAIL_IS_CONFIGURED = EMAIL_IS_SMTP or EMAIL_IS_BREVO
 SERVER_EMAIL = env('SERVER_EMAIL', DEFAULT_FROM_EMAIL)
 # Demo mode: one-click demo sign-in and the code shown on screen. Off by default everywhere except local development. Never enable it on a real gym.
 DEMO_MODE = env_bool('DEMO_MODE', DEBUG)
