@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.production
+backend/media/
+backend/staticfiles/
+*.sqlite3
+
+backend/private_media/
+messaging.env
+.env.production
+backend/.env.production

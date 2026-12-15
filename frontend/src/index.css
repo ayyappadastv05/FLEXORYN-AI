@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens (R G B). Dark is the default; the light theme is switched on with data-theme="light" on <html>. */
+:root, :root[data-theme='dark'] {
+  color-scheme: dark;
+  --navy-950: 5 5 5; --navy-900: 10 10 10; --navy-850: 15 15 15; --navy-800: 20 20 20; --navy-700: 28 28 28; --navy-600: 42 42 42; --navy-500: 58 58 58;
+  --ink-100: 255 255 255; --ink-200: 237 237 237; --ink-300: 188 188 188; --ink-400: 160 160 160; --ink-500: 142 142 142; --ink-600: 96 96 96;
+  --lime-300: 220 255 122; --lime-400: 203 255 46;
+  --ok-400: 52 211 153; --warn-400: 251 191 36; --bad-400: 248 113 113; --plum-300: 196 181 253;
+  --shadow-card: 0 1px 0 0 rgba(255,255,255,0.03) inset, 0 8px 24px -12px rgba(0,0,0,0.6);
+  --glow-a: rgba(195,244,0,0.10); --glow-b: rgba(195,244,0,0.05);
+  --scroll: #3a3a3a; --outline: rgba(255,255,255,0.14); --chart-grid: #2a2a2a; --chart-text: #8e8e8e;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --navy-950: 241 243 235; --navy-900: 255 255 255; --navy-850: 250 251 247; --navy-800: 255 255 255; --navy-700: 234 237 226; --navy-600: 217 221 203; --navy-500: 190 196 173;
+  --ink-100: 10 10 10; --ink-200: 31 31 31; --ink-300: 68 68 62; --ink-400: 84 84 78; --ink-500: 100 100 94; --ink-600: 154 154 144;
+  --lime-300: 77 99 0; --lime-400: 94 120 0;
+  --ok-400: 4 105 76; --warn-400: 133 77 14; --bad-400: 185 28 28; --plum-300: 91 33 182;
+  --shadow-card: 0 1px 2px rgba(25,30,5,0.06), 0 12px 28px -16px rgba(25,30,5,0.22);
+  --glow-a: rgba(195,244,0,0.20); --glow-b: rgba(195,244,0,0.10);
+  --scroll: #c2c7b2; --outline: rgba(0,0,0,0.12); --chart-grid: #dfe2d3; --chart-text: #5c5c55;
+}
+/* Switching theme fades colours instead of snapping (skipped for people who prefer less motion). */
+@media (prefers-reduced-motion: no-preference) {
+  body, .card, .input, aside, header { transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+}
+html, body, #root { min-height: 100%; }
+html { scroll-behavior: smooth; }
+body { @apply bg-navy-950 text-ink-200 font-sans antialiased; background-image: radial-gradient(900px 500px at -5% 0%, var(--glow-a), transparent 60%), radial-gradient(700px 400px at 105% 100%, var(--glow-b), transparent 60%); background-attachment: fixed; }
+::selection { background: #c3f400; color: #000; }
+* { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
+
+@layer components {
+  .card { @apply min-w-0 rounded-3xl border border-navy-600/80 bg-navy-800/95 shadow-card; }
+  .input { @apply w-full rounded-2xl border border-navy-500/80 bg-navy-900 px-4 py-2.5 text-sm text-ink-100 placeholder:text-ink-500 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 disabled:opacity-60; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/70 disabled:cursor-not-allowed disabled:opacity-55; }
+  /* Bold condensed uppercase headings, as in the reference design. */
+  .h-display { @apply font-display font-bold uppercase tracking-wide; }
+  .label { @apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-400; }
+  .arrow-dot { @apply ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-black text-brand-400; } /* black chip with a lime arrow in both themes */
+  .lime-frame { @apply rounded-[2rem] border-b-[5px] border-brand-500 shadow-[0_30px_80px_-30px_rgba(195,244,0,0.35)]; }
+  .outline-text { color: transparent; -webkit-text-stroke: 1.5px var(--outline); }
+}
+.recharts-text { fill: var(--chart-text); font-size: 12px; }
+.recharts-cartesian-grid line { stroke: var(--chart-grid); }
+.recharts-tooltip-wrapper { outline: none; }
+@media print { body { background: #fff !important; color: #000 !important; } .no-print { display: none !important; } }

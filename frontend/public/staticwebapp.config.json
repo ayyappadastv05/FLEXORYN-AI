@@ -1,0 +1,9 @@
+{
+  "navigationFallback": { "rewrite": "/index.html", "exclude": ["/assets/*", "/favicon.svg", "/sw.js", "/manifest.webmanifest", "/offline.html", "/*.png"] },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY"
+  },
+  "routes": [{ "route": "/sw.js", "headers": { "cache-control": "no-cache", "Service-Worker-Allowed": "/" } }, { "route": "/manifest.webmanifest", "headers": { "content-type": "application/manifest+json" } }, { "route": "/assets/*", "headers": { "cache-control": "public, max-age=31536000, immutable" } }]
+}

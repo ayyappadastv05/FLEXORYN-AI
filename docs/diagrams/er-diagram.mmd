@@ -1,0 +1,88 @@
+erDiagram
+    User ||--o| ClientProfile : has
+    User ||--o| TrainerProfile : has
+    User ||--o| MaintenanceStaff : has
+    TrainerProfile ||--o{ ClientProfile : "assigned to"
+    TrainerProfile ||--o{ TrainerAvailability : sets
+    TrainerProfile ||--o{ TrainerSession : runs
+    ClientProfile ||--o{ ClientFeedback : gives
+
+    MembershipPlan ||--o{ Membership : "chosen in"
+    ClientProfile ||--o{ Membership : holds
+    Offer ||--o{ Payment : "discounts"
+    Membership ||--o| Payment : "activated by"
+    ClientProfile ||--o{ Payment : makes
+
+    Equipment ||--o{ EquipmentUsage : logs
+    Equipment ||--o{ EquipmentInspection : "inspected in"
+    Equipment ||--o{ EquipmentStatusHistory : "status changes"
+    Equipment ||--o{ Complaint : "reported on"
+    Equipment ||--o{ MaintenanceRiskAssessment : scored
+    Equipment ||--o{ PreventiveSchedule : "scheduled by"
+
+    Complaint ||--o| FaultReport : "becomes"
+    Equipment ||--o{ FaultReport : has
+    FaultReport ||--o{ MaintenanceTask : "leads to"
+    MaintenanceTask ||--o{ MaintenanceHistory : records
+    MaintenanceTask ||--o{ SparePartUsage : uses
+    SparePart ||--o{ SparePartUsage : "used in"
+    MaintenanceStaff ||--o{ MaintenanceTask : "assigned"
+
+    Exercise ||--o{ ExerciseAlternative : "has alternatives"
+    Exercise ||--o{ WorkoutExercise : "used in"
+    ClientProfile ||--o{ WorkoutPlan : follows
+    TrainerProfile ||--o{ WorkoutPlan : writes
+    WorkoutPlan ||--o{ WorkoutExercise : contains
+    WorkoutPlan ||--o{ WorkoutPlanRevision : "revised as"
+    WorkoutExercise ||--o{ WorkoutProgress : tracked
+    ClientProfile ||--o{ RecoveryRecord : reports
+    ClientProfile ||--o{ BodyMeasurement : logs
+    Equipment ||--o{ AdaptationProposal : "triggers"
+    WorkoutPlan ||--o{ AdaptationProposal : "affected"
+    AdaptationProposal ||--o{ AdaptationItem : "per exercise"
+
+    User ||--o{ Notification : receives
+    User ||--o{ ChatHistory : chats
+    User ||--o{ AuditLog : "acts in"
+    ManualDocument ||--o{ ManualChunk : "split into"
+
+    User { int id PK
+      string email UK
+      string role
+      string password_hash
+      bool is_active }
+    ClientProfile { int id PK
+      string goal
+      string experience_level
+      string restriction_tags
+      bool share_progress }
+    MembershipPlan { int id PK
+      string name
+      int duration_days
+      decimal price }
+    Payment { int id PK
+      string gateway_order_id UK
+      string gateway_payment_id
+      string status
+      decimal amount }
+    Equipment { int id PK
+      string code UK
+      string qr_token UK
+      string equipment_type
+      string status
+      date installed_on }
+    FaultReport { int id PK
+      string ai_category
+      string ai_priority
+      string confirmed_category
+      string confirmation_status }
+    MaintenanceRiskAssessment { int id PK
+      int score
+      string level
+      json factors }
+    WorkoutPlan { int id PK
+      string status
+      int version }
+    AdaptationProposal { int id PK
+      string status
+      int decided_by }

@@ -1,0 +1,45 @@
+# Flexoryn AI - frontend portal brief (for builders)
+
+Project root `/home/claude/fitnexa-ai`. Frontend `frontend/` (Vite + React 18 + react-router 6 + Tailwind + axios + recharts + lucide-react). Backend `backend/` (Django + DRF, fully built and tested, 239 tests).
+**The API contract is `docs/openapi.yml` (OpenAPI 3).** Grep it for the path you need (`grep -n "/api/tasks/" docs/openapi.yml`) and read the request/response schemas. Never guess a field name. For a live look, log in with the demo accounts and `curl` the API (see "Testing").
+
+## Already built - reuse, do not rewrite, do not edit
+- `src/api/client.js` (`api` axios instance with auth + refresh, `errMsg`, `fieldErrors`, `asList`, `absUrl`, `downloadFile(url, filename, params)`)
+- `src/auth/AuthContext.jsx` (`useAuth()` -> `{user, role, refreshUser, logout}`)
+- `src/components/ui.jsx` (Button, Badge, StatusBadge, Card, PageHeader, StatCard, Progress, Async, PageLoader, ErrorBox, EmptyState, Note, Field, Input, Textarea, Select, Toggle, SearchBox, Modal, useConfirm, Tabs, Table, Pagination, KeyValue, cx). READ THE FILE for exact props. Notable: `Tabs` tabs are `{key,label,count?,icon?}`; `useConfirm()` returns `[confirm, dialog]`, `confirm({title,text,confirmLabel,danger})`; `Table` columns are `{key, header, render?, className?}`; `Select` options are strings or `{value,label}` and `placeholder=''` adds an empty option; `Field` children may be a function `(id)=>...`.
+- `src/components/forms.jsx` (`FormModal` config-driven form with field errors from 400s, `FormFields`, `post/patch/del` helpers, `toFormData`), `src/components/Crud.jsx` (`CrudPage` config-driven list+create+edit+delete), `src/components/charts.jsx` (`TrendLine`, `BarBlock`, `Donut`, `CHART` palette), `src/components/Toast.jsx` (`useToast()`).
+- `src/hooks/useApi.js`: `useFetch(url,{params,enabled,interval})` -> `{data,loading,error,reload}`, `useList(url,{pageSize,filters})` -> `{rows,count,page,setPage,pageSize,loading,error,reload}`, `useAction()` -> `[run, busy]` with `run(fn,{success,onDone})` (errors become toasts), `useBlobUrl(path)`, `useDebounced`.
+- `src/lib/format.js` (inr, num, fdate, fdatetime, shortDate, monthLabel, ago, titleCase, pct, toISODate), `src/lib/status.js` (tone maps for equipment/task/priority/risk/payment/membership), `src/lib/links.js`.
+- `src/layout/AppShell.jsx` (sidebar + top bar + notification bell). Each portal passes `nav=[{to,label,icon,end?,group?}]`.
+- `src/portals/PortalContext.jsx`: `PortalProvider`, `usePortal()` -> `{base, role}`, `sharedRoutes()` (notifications, assistant, profile - already wired in each portal stub).
+- `src/pages/shared/`: `EquipmentBoard` (props `detailBase`, `canReport`; live status grid), `ReportModal`, `QRCard` (`equipment`, `canRegenerate`, `onChanged`), `Notifications`, `Assistant`, `Profile`, `Scan` (public QR page).
+- Each role's `src/portals/<role>/index.jsx` is a stub that renders AppShell + Routes. The portal owner replaces the stub: real nav, real routes, real pages under `src/portals/<role>/pages/`.
+
+## Look and feel (must match)
+Premium dark-blue: navy background, deep-blue cards (`card` class), bright-blue primary buttons, white text, green = good, orange = attention, red = out of use/danger, blue = in progress. Tailwind tokens `navy-*`, `brand-*`, `ok-*`, `warn-*`, `bad-*`, `ink-*`. Responsive: works at 390px wide (tables scroll inside their container; grids stack). Every button must do something real. No lorem ipsum, no hard-coded numbers - every figure on screen comes from the API. Every list/detail page has loading, error (with retry) and empty states. Forms show field errors under the field.
+Charts: Recharts via `components/charts.jsx`; use the `CHART` categorical palette in order, show a legend for 2+ series, keep status colours (green/orange/red) for status only, one y-axis only, a short title above each chart, and `unit`/formatters so tooltips read well. Text uses ink tokens, never series colours.
+
+## Rules that must show in the UI
+- AI output is a *suggestion*. Label AI-generated text ("AI suggestion"), show the engine (`gemini` vs `rules`) where the API gives it, and never present an AI result as a decision. Fault photos are evidence for a human, never a diagnosis of internal faults.
+- Workout adaptations are proposals until a trainer approves/modifies/rejects. Client sees only approved plan versions.
+- Measurements/recovery notes are visible to a trainer only when the client's `share_measurements` is on; admins never see them (API returns 403 - show a clear message, do not hide the error).
+- Membership/payment: the browser never decides a payment succeeded. Create an order, open Razorpay Checkout (load `https://checkout.razorpay.com/v1/checkout.js` only when a real key id is returned) or, in mock mode (the API says so), use the mock-checkout flow; then call `verify` and trust only the server's response. Show server states.
+- Repair cost above the threshold needs admin approval (status `awaiting_approval`) and the machine stays down until then. Clients cannot reach admin or maintenance screens; trainers see only assigned clients; maintenance cannot touch payments or memberships. The API enforces this; the UI should simply not offer what a role cannot do.
+- Notification links (route contract) that must resolve inside your portal: client `/client`, `/client/membership`, `/client/workouts`, `/client/trainer`, `/client/sessions`; trainer `/trainer`, `/trainer/clients`, `/trainer/adaptations`, `/trainer/adaptations/:id`, `/trainer/plans/:id`, `/trainer/equipment`, `/trainer/feedback`, `/trainer/sessions`; maintenance `/maintenance/tasks`, `/maintenance/tasks/:id`, `/maintenance/faults`, `/maintenance/faults/:id`, `/maintenance/parts`, `/maintenance/equipment`, `/maintenance/equipment/:id`; admin `/admin/payments`, `/admin/approvals`, `/admin/memberships`, `/admin/members`, `/admin/workflow`. `resolveLink` maps `/maintenance/X` -> `/admin/X` for admins, so the maintenance pages must work under both bases.
+
+## Shared maintenance pages
+`src/portals/maintenance/routes.jsx` exports `maintenanceRoutes()` (a fragment of `<Route>`s: `equipment`, `equipment/:id`, `faults`, `faults/:id`, `tasks`, `tasks/:id`, `parts`, `preventive`, `risk`, `manuals`, `history`). The Maintenance portal and the Admin portal both render it. Pages build links with `usePortal().base` and show admin-only controls (approve/reject high-cost repairs, retire machine, delete) only when `useAuth().role === 'admin'`.
+
+## Dev stack and testing
+- Start everything: `/home/claude/fitnexa-ai/scripts_dev.sh` (PostgreSQL + Django :8000 + Vite :5173). Postgres stops between tool calls, so run the script at the start of any command that needs the stack (it is idempotent and fast). Background servers may be stopped after a turn; re-run the script.
+- Demo logins (password `FitNexa@Demo2026`): `admin@fitnexa.demo`, trainers `ravi.trainer@fitnexa.demo` / `meena.trainer@fitnexa.demo`, technicians `suresh.tech@fitnexa.demo` / `lakshmi.tech@fitnexa.demo`, clients `arjun|divya|karthik|priya|vignesh|sneha|aravind|nisha|rahul|fathima@fitnexa.demo`. The dev DB is seeded and SHARED with other builders working at the same time: you may create, edit and complete records, but never delete seeded users, never run `seed_demo --reset`, `flush` or migrations.
+- Login via curl: `curl -s localhost:8000/api/auth/login/ -H 'content-type: application/json' -d '{"email":"...","password":"FitNexa@Demo2026"}'` -> `{user, access, refresh}`; send `Authorization: Bearer <access>`.
+- Build: `cd frontend && npm run build` must pass with no errors.
+- Browser check: Playwright is installed (`NODE_PATH=$(npm root -g) node script.js`; see `e2e/smoke.js` for the login pattern). Drive each page you build through the real UI as the right role, click the main actions, and check there are no `pageerror`s and no 4xx/5xx `/api/` responses you did not intend (the `ERR_TUNNEL_CONNECTION_FAILED` console message is only Google Fonts being blocked in the sandbox - ignore it). Take screenshots to `/tmp/claude-0/-home-claude/3172e75f-ab86-543e-9b9c-933f0902a765/scratchpad/<role>-*.png` (deviceScaleFactor 1 for your own checks) at 1280 wide and one at 390 wide, and actually look at them for overflow, collisions and empty-looking pages.
+- Write a Playwright spec for your portal at `e2e/<role>.spec.js` (plain node script like smoke.js, exits non-zero on failure) covering its main flow so it can be re-run later.
+
+## Boundaries
+Only create or edit files inside your own portal folder (`src/portals/<role>/...`) and your own `e2e/<role>.spec.js`. If you need a change to a shared file (kit, shared pages, backend), do not make it: work around it inside your folder and list it in your final report. If you find a backend bug, describe it precisely in the report (endpoint, request, response). Do not run `git`. Do not start long-lived watchers.
+
+## Final report (under 250 words)
+Pages built (routes), what you verified in the browser, anything not working or intentionally missing, requested changes to shared files, backend issues found.

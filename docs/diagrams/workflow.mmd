@@ -1,0 +1,18 @@
+flowchart TD
+    A["Machine develops an issue"] --> B{"How is it found?"}
+    B -- "Client or trainer scans QR and reports" --> C["Complaint + FaultReport created"]
+    B -- "Risk scoring flags High risk" --> D["Maintenance alert + inspection task"]
+    C --> E["AI suggests category and priority<br/>(Gemini, rule-based fallback)"]
+    E --> F["Maintenance staff inspect<br/>and confirm, modify or reject the AI suggestion"]
+    D --> F
+    F --> G["Staff set equipment status<br/>(status history is recorded)"]
+    G --> H{"Unavailable class?"}
+    H -- "No" --> Z["Normal repair flow"]
+    H -- "Yes" --> I["Find active workout plans that need<br/>this equipment type, with no other unit available"]
+    I --> J["Build alternatives: curated relations first,<br/>then muscle group, goal, level, restrictions, availability"]
+    J --> K["AdaptationProposal for each affected plan<br/>Trainer notified"]
+    K --> L{"Trainer decision"}
+    L -- "Approve or modify" --> M["Plan revised, revision saved, client notified"]
+    L -- "Reject" --> N["Plan unchanged, client told the machine is unavailable"]
+    G --> O["Repair task, parts, history, admin approval"]
+    O --> P["Equipment returns to service<br/>Trainers and clients notified"]

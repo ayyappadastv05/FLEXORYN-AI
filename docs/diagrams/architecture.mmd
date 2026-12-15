@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph Browser
+      UI["React + Tailwind SPA<br/>React Router, Axios, Recharts"]
+    end
+    subgraph Azure["Microsoft Azure"]
+      API["Django REST Framework<br/>App Service (gunicorn)"]
+      DB[("Azure Database<br/>for PostgreSQL")]
+      BLOB[("Azure Blob Storage<br/>photos, manuals")]
+    end
+    GEM["Gemini API<br/>chat + image-assisted triage"]
+    RZP["Razorpay<br/>orders, checkout, webhook"]
+    FCM["Firebase Cloud Messaging<br/>(optional push)"]
+
+    UI -- "HTTPS + JWT" --> API
+    API --> DB
+    API --> BLOB
+    API -- "server side only" --> GEM
+    API -- "orders, signature check" --> RZP
+    RZP -- "signed webhook" --> API
+    API -. optional .-> FCM

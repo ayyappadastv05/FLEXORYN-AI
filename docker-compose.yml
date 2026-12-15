@@ -1,0 +1,31 @@
+# Run the whole production setup on any computer or server that has Docker:
+#   1. copy backend/.env.production.example to backend/.env.production and fill it in
+#   2. docker compose up -d --build
+#   3. open http://localhost:8000
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: flexoryn
+      POSTGRES_USER: flexoryn
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in a file named .env next to this one}
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flexoryn -d flexoryn"]
+      interval: 5s
+      retries: 10
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: backend/.env.production
+    environment:
+      DATABASE_URL: postgres://flexoryn:${DB_PASSWORD}@db:5432/flexoryn
+      DB_SSLMODE: disable            # the database is on the private compose network
+    ports: ["8000:8000"]
+    volumes: [uploads:/data]
+volumes:
+  dbdata:
+  uploads:

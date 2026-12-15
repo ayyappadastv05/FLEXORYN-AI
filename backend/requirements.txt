@@ -1,0 +1,20 @@
+Django>=5.1,<5.3
+djangorestframework>=3.15
+djangorestframework-simplejwt>=5.3
+django-cors-headers>=4.4
+django-filter>=24.3
+drf-spectacular>=0.27
+psycopg2-binary>=2.9
+Pillow>=10.4
+qrcode[pil]>=7.4
+requests>=2.32
+python-dotenv>=1.0
+whitenoise>=6.7
+gunicorn>=22.0
+django-storages[azure]>=1.14
+pypdf>=4.3
+# Optional intelligence libraries. The app degrades gracefully if they are missing.
+scikit-learn>=1.5
+numpy>=1.26
+opencv-python-headless>=4.10
+reportlab>=4.2
