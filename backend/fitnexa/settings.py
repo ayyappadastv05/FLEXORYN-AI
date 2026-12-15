@@ -239,20 +239,27 @@ EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', not EMAIL_USE_SSL)          # STARTTLS
 EMAIL_TIMEOUT = int(env('EMAIL_TIMEOUT', '10'))
 if EMAIL_USE_SSL and EMAIL_USE_TLS:
     raise ImproperlyConfigured('Set only one of EMAIL_USE_TLS (port 587) and EMAIL_USE_SSL (port 465).')
-_smtp_ready = bool(env('EMAIL_HOST') and EMAIL_HOST_USER and EMAIL_HOST_PASSWORD)   # all three written down on purpose
-EMAIL_BACKEND = env('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend' if (_smtp_ready or not DEBUG)
-                    else 'django.core.mail.backends.console.EmailBackend')
-EMAIL_IS_SMTP = EMAIL_BACKEND.endswith('smtp.EmailBackend')
-# The "From" address must be one your provider allows (for Gmail it is the account itself).
-DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', f'Flexoryn AI <{EMAIL_HOST_USER}>' if '@' in EMAIL_HOST_USER else 'Flexoryn AI <no-reply@flexoryn.local>')
-EMAIL_REPLY_TO = env('EMAIL_REPLY_TO')
-# Brevo transactional email uses HTTPS (port 443), compatible with Render Free.
+_smtp_ready = bool(EMAIL_HOST_USER and EMAIL_HOST_PASSWORD)
+# Brevo uses its HTTPS API, so it works on Render Free without SMTP ports.
 EMAIL_PROVIDER = env('EMAIL_PROVIDER', 'smtp').strip().lower()
 BREVO_API_KEY = env('BREVO_API_KEY')
 BREVO_SENDER_EMAIL = env('BREVO_SENDER_EMAIL', EMAIL_HOST_USER)
 BREVO_SENDER_NAME = env('BREVO_SENDER_NAME', 'Flexoryn AI')
-EMAIL_IS_BREVO = EMAIL_PROVIDER == 'brevo' and bool(BREVO_API_KEY and BREVO_SENDER_EMAIL)
+if env('EMAIL_BACKEND'):
+    EMAIL_BACKEND = env('EMAIL_BACKEND')
+elif EMAIL_PROVIDER == 'brevo':
+    EMAIL_BACKEND = 'fitnexa.email_backends.BrevoEmailBackend'
+elif _smtp_ready or not DEBUG:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+EMAIL_IS_SMTP = EMAIL_BACKEND.endswith('smtp.EmailBackend')
+EMAIL_IS_BREVO = EMAIL_PROVIDER == 'brevo' and EMAIL_BACKEND == 'fitnexa.email_backends.BrevoEmailBackend' and bool(BREVO_API_KEY and BREVO_SENDER_EMAIL)
 EMAIL_IS_CONFIGURED = EMAIL_IS_SMTP or EMAIL_IS_BREVO
+# The From address must match a sender verified with the selected provider.
+_default_sender = BREVO_SENDER_EMAIL if EMAIL_PROVIDER == 'brevo' else EMAIL_HOST_USER
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', f'Flexoryn AI <{_default_sender}>' if '@' in _default_sender else 'Flexoryn AI <no-reply@flexoryn.local>')
+EMAIL_REPLY_TO = env('EMAIL_REPLY_TO')
 SERVER_EMAIL = env('SERVER_EMAIL', DEFAULT_FROM_EMAIL)
 # Demo mode: one-click demo sign-in and the code shown on screen. Off by default everywhere except local development. Never enable it on a real gym.
 DEMO_MODE = env_bool('DEMO_MODE', DEBUG)
