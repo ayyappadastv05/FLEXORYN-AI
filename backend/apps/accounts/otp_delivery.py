@@ -1,4 +1,4 @@
-"""Sends a one-time code by email (SMTP). Logins come from the environment only (see messaging.env.example)."""
+"""Sends one-time codes through SMTP or Brevo's HTTPS transactional email API."""
 import logging
 
 from django.conf import settings
@@ -59,6 +59,30 @@ def diagnose(exc):
 
 def send_email(destination, code, purpose):
     subject, body = _subject_and_text(code, purpose)
+    if settings.EMAIL_IS_BREVO:
+        import requests
+        payload = {
+            'sender': {'name': settings.BREVO_SENDER_NAME, 'email': settings.BREVO_SENDER_EMAIL},
+            'to': [{'email': destination}],
+            'subject': subject,
+            'textContent': body,
+            'htmlContent': _html(code, purpose),
+        }
+        if settings.EMAIL_REPLY_TO:
+            payload['replyTo'] = {'email': settings.EMAIL_REPLY_TO}
+        try:
+            response = requests.post(
+                'https://api.brevo.com/v3/smtp/email',
+                headers={'api-key': settings.BREVO_API_KEY, 'accept': 'application/json',
+                         'content-type': 'application/json'},
+                json=payload, timeout=settings.EMAIL_TIMEOUT)
+            if response.status_code not in (200, 201, 202):
+                log.warning('Brevo OTP email failed: HTTP %s', response.status_code)
+                raise OtpDeliveryError('The email provider rejected the message. Check the Brevo sender and API key.')
+            return
+        except requests.RequestException as exc:
+            log.warning('Brevo OTP email request failed: %s', exc.__class__.__name__)
+            raise OtpDeliveryError('The email provider could not be reached. Please try again.') from exc
     try:
         message = EmailMultiAlternatives(subject, body, settings.DEFAULT_FROM_EMAIL, [destination],
                                          reply_to=[settings.EMAIL_REPLY_TO] if settings.EMAIL_REPLY_TO else None)
@@ -73,5 +97,5 @@ def send_email(destination, code, purpose):
 
 
 def is_live():
-    """True when a real email leaves this server. False means the code is only printed in the server window (development)."""
-    return bool(settings.EMAIL_IS_SMTP)
+    """True when a real email provider is configured."""
+    return bool(settings.EMAIL_IS_CONFIGURED)
