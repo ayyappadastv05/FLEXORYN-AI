@@ -38,9 +38,9 @@ def issue(destination, purpose):
         OneTimeCode.objects.filter(destination=destination, purpose=purpose, consumed_at__isnull=True).update(consumed_at=now)  # older codes stop working
         rec = OneTimeCode.objects.create(channel='email', destination=destination, purpose=purpose, code_hash=_hash(destination, purpose, code),
                                          expires_at=now + timedelta(seconds=settings.OTP_TTL_SECONDS))
-    # Demo mode is deliberately inbox-free: the API returns the one-time code to the demo UI.
-    # Never send a demo code to SMTP; this keeps student demonstrations usable without email credentials.
-    if not settings.DEMO_MODE:
+    # Keep demo-code fallback only when no real email provider is configured.
+    # Once Brevo or SMTP is configured, send actual OTP emails even while demo accounts remain enabled.
+    if not (settings.DEMO_MODE and not settings.EMAIL_IS_CONFIGURED):
         try:
             otp_delivery.send_email(destination, code, purpose)
         except otp_delivery.OtpDeliveryError as exc:
