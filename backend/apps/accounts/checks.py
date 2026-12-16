@@ -6,9 +6,11 @@ from django.core.checks import Error, Tags, Warning, register
 def email_is_ready_for_production(app_configs, **kwargs):
     """One-time codes are sent by email, so a production server with no working mail set-up locks everyone out."""
     problems = []
+    if settings.EMAIL_IS_BREVO:
+        return problems
     if not settings.EMAIL_IS_SMTP:
         problems.append(Error('Email is not set to SMTP, so sign-in codes would never reach anyone.',
-                              hint='Set EMAIL_HOST, EMAIL_HOST_USER and EMAIL_HOST_PASSWORD (see docs/EMAIL_SMTP_SETUP.md).', id='accounts.E001'))
+                              hint='Set EMAIL_HOST, EMAIL_HOST_USER and EMAIL_HOST_PASSWORD, or BREVO_API_KEY (see docs/EMAIL_SMTP_SETUP.md).', id='accounts.E001'))
         return problems
     if settings.EMAIL_HOST in ('', 'localhost', '127.0.0.1') or not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD:
         problems.append(Error('SMTP is selected but the host or login is missing.',

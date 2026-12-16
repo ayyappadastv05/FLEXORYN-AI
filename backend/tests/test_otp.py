@@ -311,6 +311,59 @@ def test_demo_mode_signs_in_every_role_and_shows_the_code(anon, settings, admin_
     assert sent == []  # Demo mode must not require or attempt SMTP delivery.
 
 
+def _demo_server(settings, live=True):
+    settings.DEMO_MODE = True
+    settings.EMAIL_IS_CONFIGURED = live   # is_live() reads this
+
+
+def test_demo_account_code_is_shown_on_screen_and_no_email_is_attempted(anon, settings, client_user, sent):
+    _demo_server(settings)
+    client_user.email = 'arjun@fitnexa.demo'
+    client_user.save()
+    r = anon.post(REQ, {'identifier': 'arjun@fitnexa.demo'}, format='json')
+    assert r.status_code == 200 and len(r.data['demo_code']) == 6 and r.data['live'] is False and sent == []
+    v = anon.post(VER, {'identifier': 'arjun@fitnexa.demo', 'code': r.data['demo_code']}, format='json')
+    assert v.status_code == 200   # the code on screen really works
+
+
+def test_real_email_is_sent_and_nothing_is_shown_when_email_works_even_in_demo_mode(anon, settings, client_user, sent):
+    _demo_server(settings)
+    r = anon.post(REQ, {'identifier': 'client@test.dev'}, format='json')
+    assert r.status_code == 200 and 'demo_code' not in r.data and r.data['live'] is True and len(sent) == 1   # no account takeover through the screen
+
+
+def test_demo_server_falls_back_to_the_screen_when_email_cannot_be_sent(anon, settings, client_user, monkeypatch):
+    _demo_server(settings)
+
+    def boom(*a, **k):
+        raise otp_delivery.OtpDeliveryError('The email could not be sent.')
+    monkeypatch.setattr(otp_delivery, 'send_email', boom)
+    r = anon.post(REQ, {'identifier': 'client@test.dev'}, format='json')
+    assert r.status_code == 200 and len(r.data['demo_code']) == 6 and r.data['live'] is False
+    assert anon.post(VER, {'identifier': 'client@test.dev', 'code': r.data['demo_code']}, format='json').status_code == 200
+    # sign-up works the same way, so a blocked mail port never stops registration on a demo server
+    rr = anon.post(REG_REQ, details(), format='json')
+    assert rr.status_code == 200 and len(rr.data['demo_code']) == 6
+    assert anon.post(REG, {**details(), 'code': rr.data['demo_code']}, format='json').status_code == 201
+
+
+def test_live_server_still_answers_503_and_shows_nothing_when_email_fails(anon, settings, client_user, monkeypatch):
+    settings.DEMO_MODE = False
+    settings.EMAIL_IS_CONFIGURED = True
+
+    def boom(*a, **k):
+        raise otp_delivery.OtpDeliveryError('The email could not be sent.')
+    monkeypatch.setattr(otp_delivery, 'send_email', boom)
+    r = anon.post(REQ, {'identifier': 'client@test.dev'}, format='json')
+    assert r.status_code == 503 and 'demo_code' not in r.data and OneTimeCode.objects.count() == 0
+
+
+def test_unknown_email_gets_the_same_answer_and_no_code_even_in_demo_mode(anon, settings, client_user):
+    _demo_server(settings)
+    r = anon.post(REQ, {'identifier': 'nobody@example.com'}, format='json')
+    assert r.status_code == 200 and r.data['sent'] and 'demo_code' not in r.data and OneTimeCode.objects.count() == 0
+
+
 def test_demo_login_needs_a_known_role_and_loaded_data(anon, settings):
     settings.DEMO_MODE = True
     assert anon.post('/api/auth/demo-login/', {'role': 'boss'}, format='json').status_code == 400

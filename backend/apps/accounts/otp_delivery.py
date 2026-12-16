@@ -98,4 +98,5 @@ def send_email(destination, code, purpose):
 
 def is_live():
     """True when a real email provider is configured."""
-    return bool(settings.EMAIL_IS_CONFIGURED)
+    smtp_ready = bool(settings.EMAIL_IS_SMTP and settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD)
+    return bool(settings.EMAIL_IS_CONFIGURED or smtp_ready)

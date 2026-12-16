@@ -1,4 +1,5 @@
 """Django email backend that sends transactional mail through Brevo's HTTPS API."""
+import base64
 import logging
 from email.utils import parseaddr
 
@@ -35,7 +36,7 @@ class BrevoEmailBackend(BaseEmailBackend):
             from_name, from_email = parseaddr(message.from_email or "")
             payload = {
                 "sender": {"name": from_name or sender_name, "email": from_email or sender_email},
-                "to": [{"email": address} for address in recipients],
+                "to": [{"email": address} for address in message.to] or [{"email": address} for address in recipients],
                 "subject": message.subject or "Flexoryn AI",
             }
             html_body = None
@@ -50,6 +51,17 @@ class BrevoEmailBackend(BaseEmailBackend):
                 payload["textContent"] = message.body if message.content_subtype != "html" else ""
             else:
                 payload["textContent"] = message.body
+            attachments = []
+            for att in getattr(message, "attachments", []):   # receipts carry a PDF
+                if isinstance(att, tuple) and len(att) == 3:
+                    name, content, _mimetype = att
+                    raw = content.encode() if isinstance(content, str) else bytes(content)
+                    attachments.append({"name": name, "content": base64.b64encode(raw).decode()})
+            if attachments:
+                payload["attachment"] = attachments
+            cc = list(getattr(message, "cc", []) or [])
+            if cc:
+                payload["cc"] = [{"email": a} for a in cc]
             reply_to = getattr(message, "reply_to", None)
             if reply_to:
                 payload["replyTo"] = {"email": reply_to[0]}
@@ -67,7 +79,7 @@ class BrevoEmailBackend(BaseEmailBackend):
                 response.raise_for_status()
                 sent += 1
             except requests.RequestException as exc:
-                logger.exception("Brevo transactional email request failed: %s", exc)
+                logger.warning("Brevo transactional email request failed: %s", exc.__class__.__name__)
                 if not self.fail_silently:
                     raise
         return sent

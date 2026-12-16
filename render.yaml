@@ -35,11 +35,13 @@ services:
       - key: ADMIN_NAME
         value: Gym Admin
       - key: EMAIL_HOST
-        value: smtp.gmail.com
+        value: smtp-relay.brevo.com      # free, works on Render Free (Gmail ports are blocked there). See docs/EMAIL_SMTP_SETUP.md section 9
       - key: EMAIL_HOST_USER
         sync: false
       - key: EMAIL_HOST_PASSWORD
         sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false                      # the sender address you verified in Brevo
       - key: SEED_DEMO
         value: "false"                   # set "true" (and DEMO_MODE "true") once for a demonstration
       - key: DEMO_MODE

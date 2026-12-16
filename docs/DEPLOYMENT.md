@@ -59,3 +59,11 @@ The server refuses to start in production with a placeholder or short secret key
 | Sign-in code never arrives | Gmail app password wrong, or 2-step verification off; run `test_email` |
 | "Bad Request (400)" | The address is not in `DJANGO_ALLOWED_HOSTS` |
 | Redirect loop on localhost | Add `SECURE_SSL_REDIRECT=false` when testing without HTTPS |
+
+
+## Website on Vercel, API on Render
+
+The site and the API can also live apart: the React app on Vercel (`frontend/vercel.json` already sends every page to `index.html`), the Django API on Render.
+- Vercel: project root `frontend`, environment variable `VITE_API_BASE_URL` = your Render address (no trailing slash).
+- Render: `FRONTEND_BASE_URL`, `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` = your Vercel address.
+- Email on Render Free: use Brevo, see `docs/EMAIL_SMTP_SETUP.md` section 9.

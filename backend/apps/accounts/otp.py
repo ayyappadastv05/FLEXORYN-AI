@@ -1,6 +1,7 @@
 """One-time codes: issue, check, expire. Rules: 6 digits, one use, 5 minutes, 5 wrong tries, 30 s between sends, 6 sends per hour."""
 import hashlib
 import hmac
+import logging
 import secrets
 from datetime import timedelta
 
@@ -13,6 +14,7 @@ from apps.core.exceptions import ServiceError
 from . import otp_delivery
 from .models import OneTimeCode
 
+log = logging.getLogger(__name__)
 LENGTH = 6
 MAX_ATTEMPTS = 5
 HOURLY_CAP = 6
@@ -38,14 +40,22 @@ def issue(destination, purpose):
         OneTimeCode.objects.filter(destination=destination, purpose=purpose, consumed_at__isnull=True).update(consumed_at=now)  # older codes stop working
         rec = OneTimeCode.objects.create(channel='email', destination=destination, purpose=purpose, code_hash=_hash(destination, purpose, code),
                                          expires_at=now + timedelta(seconds=settings.OTP_TTL_SECONDS))
-    # Keep demo-code fallback only when no real email provider is configured.
-    # Once Brevo or SMTP is configured, send actual OTP emails even while demo accounts remain enabled.
-    if not (settings.DEMO_MODE and not settings.EMAIL_IS_CONFIGURED):
+    # Who may be shown the code on screen: demo accounts (their @fitnexa.demo address cannot receive mail), and anyone while a demo
+    # server has no working email. A server whose email works sends the real mail and shows nothing.
+    rec.reveal = False
+    if settings.DEMO_MODE and destination.lower().endswith('@fitnexa.demo'):
+        rec.reveal = True
+    elif settings.DEMO_MODE and not otp_delivery.is_live():
+        rec.reveal = True
+    else:
         try:
             otp_delivery.send_email(destination, code, purpose)
         except otp_delivery.OtpDeliveryError as exc:
-            rec.delete()
-            raise ServiceError(f'{exc} Please try again in a few minutes.', 503)
+            if not settings.DEMO_MODE:
+                rec.delete()
+                raise ServiceError(f'{exc} Please try again in a few minutes.', 503)
+            log.warning('Email could not be sent, so the demo code is shown on screen instead: %s', exc)
+            rec.reveal = True
     return rec, code, cooldown
 
 

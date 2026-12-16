@@ -98,11 +98,12 @@ class _AnonAuthView(APIView):
         return 'Bearer realm="api"'
 
 
-def _sent(destination, code, resend):
+def _sent(destination, code, resend, reveal=False):
+    # live=false: no email really leaves for this request (development, or the mail server was unreachable), the screen says so.
     out = {'sent': True, 'channel': 'email', 'destination': mask(destination), 'expires_in': settings.OTP_TTL_SECONDS, 'resend_in': resend,
-           'live': is_live()}   # live=false: no email really leaves this server (development), the screen says so
-    if settings.DEMO_MODE and code:
-        out['demo_code'] = code   # shown only in demo mode so the flow can be tried without an inbox
+           'live': is_live() and not reveal}
+    if settings.DEMO_MODE and code and reveal:
+        out['demo_code'] = code   # demo mode only, and only when no real email carries the code, so the flow works without an inbox
     return out
 
 
@@ -138,9 +139,9 @@ class OtpRequestView(_AnonAuthView):
         if user is None or not user.is_active:
             audit(None, 'auth.otp_request_unknown', request=request, actor_label=dest)
             return Response(_sent(dest, None, settings.OTP_RESEND_SECONDS))
-        _, code, resend = otp.issue(dest, 'login')
+        rec, code, resend = otp.issue(dest, 'login')
         audit(user, 'auth.otp_requested', user, request)
-        return Response(_sent(dest, code, resend))
+        return Response(_sent(dest, code, resend, rec.reveal))
 
 
 class OtpVerifyView(_AnonAuthView):
@@ -179,8 +180,8 @@ class OtpRegisterRequestView(_AnonAuthView):
         s = OtpRegisterDetailsSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         dest = s.validated_data['email']
-        _, code, resend = otp.issue(dest, 'register')
-        return Response(_sent(dest, code, resend))
+        rec, code, resend = otp.issue(dest, 'register')
+        return Response(_sent(dest, code, resend, rec.reveal))
 
 
 class OtpRegisterView(_AnonAuthView):

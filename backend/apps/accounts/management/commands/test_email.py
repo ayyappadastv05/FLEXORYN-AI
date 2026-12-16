@@ -25,14 +25,14 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opts):
         s = settings
-        mode = 'SMTP' if s.EMAIL_IS_SMTP else f'NOT SMTP ({s.EMAIL_BACKEND.rsplit(".", 2)[-2]}), so nothing leaves this computer'
+        mode = 'Brevo HTTPS API (port 443)' if s.EMAIL_IS_BREVO else 'SMTP' if s.EMAIL_IS_SMTP else f'NOT SMTP ({s.EMAIL_BACKEND.rsplit(".", 2)[-2]}), so nothing leaves this computer'
         self.stdout.write(f'Mode      : {mode}')
         if s.EMAIL_IS_SMTP:
             security = 'SSL (implicit)' if s.EMAIL_USE_SSL else 'STARTTLS' if s.EMAIL_USE_TLS else 'none (not safe outside a private network)'
             self.stdout.write(f'Server    : {s.EMAIL_HOST}:{s.EMAIL_PORT}  security: {security}  timeout: {s.EMAIL_TIMEOUT}s')
             self.stdout.write(f'Login     : {_mask(s.EMAIL_HOST_USER)}   password: {"set" if s.EMAIL_HOST_PASSWORD else "(not set)"}')
         self.stdout.write(f'From      : {s.DEFAULT_FROM_EMAIL}')
-        if not s.EMAIL_IS_SMTP:
+        if not (s.EMAIL_IS_SMTP or s.EMAIL_IS_BREVO):
             self.stdout.write(self.style.WARNING('Set EMAIL_HOST, EMAIL_HOST_USER and EMAIL_HOST_PASSWORD in backend/.env to send real email. See docs/EMAIL_SMTP_SETUP.md.'))
         try:
             connection = get_connection(fail_silently=False)
@@ -52,4 +52,4 @@ class Command(BaseCommand):
             raise
         except Exception as exc:
             raise CommandError(f'FAILED: {diagnose(exc)}') from exc
-        self.stdout.write(self.style.SUCCESS(f'Sent to {opts["to"]}. Check the inbox and the spam folder.' if s.EMAIL_IS_SMTP else f'Printed above for {opts["to"]} (console mode).'))
+        self.stdout.write(self.style.SUCCESS(f'Sent to {opts["to"]}. Check the inbox and the spam folder.' if (s.EMAIL_IS_SMTP or s.EMAIL_IS_BREVO) else f'Printed above for {opts["to"]} (console mode).'))

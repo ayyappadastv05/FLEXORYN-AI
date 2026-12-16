@@ -86,3 +86,23 @@ The sign-in, sign-up, all four roles, STARTTLS, implicit SSL, wrong password, re
 **Also tested in a real browser:** `e2e/otp_inbox.spec.js` registers and signs in with codes that arrive by email in a local test mailbox (31 checks: all four roles, wrong code, unknown address, new-member sign-up, address typed in capitals, duplicate sign-up).
 
 **Not tested:** delivery to a real inbox through Gmail, Brevo, Zoho or any other provider. The sandbox cannot reach them, so send one real test message (`python manage.py test_email --to you@example.com`) before relying on it. The provider rows above come from general knowledge of those services; confirm them on the provider's page.
+
+## 9. Free email on Render (Brevo) — the setup that works online
+
+Render Free blocks the normal mail ports (25, 465, 587), so Gmail SMTP cannot send from there. Brevo is free (300 emails a day) and works on ports Render allows.
+
+1. Create a free account at brevo.com. Under **Senders, domains & dedicated IPs → Senders**, add your own email address (the one you will send from) and click the link Brevo mails you. Until this is done Brevo refuses to send.
+2. Open **SMTP & API → SMTP** and press **Generate a new SMTP key**. Copy the **SMTP login** (looks like `9abc12@smtp-brevo.com`) and the key.
+3. In the Render dashboard, open the service → **Environment** and set:
+
+| Variable | Value |
+|---|---|
+| `EMAIL_HOST` | `smtp-relay.brevo.com` (port 2525 and TLS are chosen for you) |
+| `EMAIL_HOST_USER` | your Brevo SMTP login |
+| `EMAIL_HOST_PASSWORD` | the SMTP key |
+| `BREVO_SENDER_EMAIL` | the address you verified in step 1 |
+
+   Prefer the web API (port 443)? Create an API key under **SMTP & API → API keys**, set `BREVO_API_KEY` (and `BREVO_SENDER_EMAIL`) instead. Both carry sign-in codes and receipts with the PDF.
+4. Save. Render redeploys. Then sign up with a real address: the code arrives by email, and the receipt (with its PDF) is mailed after a payment.
+
+**Demo servers.** If `DEMO_MODE=true` and the mail cannot be sent, the code is shown on screen instead, so sign-up and sign-in keep working. When the mail does work, only the email carries the code. Demo accounts (`@fitnexa.demo`) always show their code on screen. Turn `DEMO_MODE` off for a real gym.
