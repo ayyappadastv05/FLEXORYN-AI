@@ -278,6 +278,17 @@ def test_home_library_has_exactly_12_distinct_exercises():
     assert all(e['muscles'] and len(e['instructions']) >= 3 for e in CATALOG)
 
 
+def test_catalog_sync_retires_removed_exercises_without_deleting_history(as_client):
+    from apps.homeworkout.services import sync_catalog
+
+    retired = HomeExercise.objects.create(slug='retired-home-exercise', name='Retired Home Exercise')
+    sync_catalog()
+    retired.refresh_from_db()
+    assert retired.is_active is False
+    assert HomeExercise.objects.filter(is_active=True).count() == 12
+    assert HomeExercise.objects.filter(pk=retired.pk).exists()
+
+
 @pytest.mark.parametrize('slug', ALL)
 def test_every_exercise_config_is_consistent(slug):
     e = BY_SLUG[slug]
