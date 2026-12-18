@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ServerSettings from '../../components/ServerSettings.jsx';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Dumbbell, LogIn, UserCog, Users, Wrench } from 'lucide-react';
@@ -12,7 +12,7 @@ import ThemeToggle from '../../theme/ThemeToggle.jsx';
 const ICON = { client: Dumbbell, trainer: Users, maintenance: Wrench, admin: UserCog };
 
 export default function Login() {
-  const { user, login, demoLogin } = useAuth();
+  const { user, login, googleLogin, demoLogin } = useAuth();
   const config = useAuthConfig();
   const nav = useNavigate();
   const [sp] = useSearchParams();
@@ -22,6 +22,41 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const googleButton = useRef(null);
+  useEffect(() => {
+    const clientId = config?.google_client_id;
+    if (!clientId || !googleButton.current) return;
+    let cancelled = false;
+    const renderGoogleButton = () => {
+      if (cancelled || !window.google?.accounts?.id || !googleButton.current) return;
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: async ({ credential }) => {
+          setError('');
+          setBusy(true);
+          try { const signedIn = await googleLogin(credential); done(signedIn); }
+          catch (e) { setError(errMsg(e, 'Google sign-in failed. Please try again.')); }
+          finally { setBusy(false); }
+        },
+        auto_select: false,
+      });
+      window.google.accounts.id.renderButton(googleButton.current, {
+        type: 'standard', theme: 'outline', size: 'large',
+        text: 'continue_with', shape: 'rectangular',
+        logo_alignment: 'left', width: 340,
+      });
+    };
+    if (window.google?.accounts?.id) renderGoogleButton();
+    else {
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      script.onload = renderGoogleButton;
+      document.head.appendChild(script);
+    }
+    return () => { cancelled = true; };
+  }, [config?.google_client_id, googleLogin]);
   const next = sp.get('next');
   const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null;
   if (user) return <Navigate to={safeNext || homeFor(user.role)} replace />;
@@ -45,10 +80,9 @@ export default function Login() {
             <Button type="submit" icon={LogIn} loading={busy} disabled={!value.trim() || !password} className="w-full">Sign in as {ROLE_LABEL[portal]}</Button>
           </form>
           <div className="my-6 flex items-center gap-3 text-xs text-ink-400"><span className="h-px flex-1 bg-line" /><span className="whitespace-nowrap"><b className="text-ink-200">Login</b> with Others</span><span className="h-px flex-1 bg-line" /></div>
-          <button type="button" disabled className="flex w-full items-center justify-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-gray-700 opacity-80" title="Google OAuth setup is required before this can be enabled">
-            <svg aria-hidden="true" viewBox="0 0 48 48" className="h-6 w-6"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.9 46.98 31.82 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
-            Continue with Google
-          </button>
+          <div className="flex min-h-12 w-full items-center justify-center" ref={googleButton} aria-label="Continue with Google">
+            {!config?.google_client_id && <p className="text-center text-xs text-ink-400">Google sign-in needs OAuth setup. Password and demo login remain available.</p>}
+          </div>
           <p className="mt-4 text-center text-sm text-ink-400">New here? <Link to="/register" className="font-semibold text-lime-300 hover:text-ink-100">Create a client account</Link></p>
         </div>
         {config?.demo_mode && (() => {
