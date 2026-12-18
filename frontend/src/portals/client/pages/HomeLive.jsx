@@ -105,7 +105,7 @@ function Session({ exercise, assignment, mode, facing, previous }) {
       const now = performance.now();
       if (live.current && !wasLive) { wasLive = true; t0 = now; }
       const t = now - t0;
-      if (now - last >= 66) { last = now; const lm = demoFrame(config, wasLive ? t : 0, { repMs: 2600, restMs: 1200 }); lastSeen.current = now; onFrame(t, lm, lm); }
+      if (now - last >= 66) { last = now; const lm = demoFrame(config, wasLive ? t : 0, { repMs: 2600, restMs: 1200, slug: exercise.slug, view: exercise.camera_view }); lastSeen.current = now; onFrame(t, lm, lm); }
       raf.current = requestAnimationFrame(loop);
     };
     raf.current = requestAnimationFrame(loop);
