@@ -114,32 +114,31 @@ export class RepCounter {
     this.now = tMs
     let raw = combine(jointAngles(lm, cfg.joint), cfg.combine)
     this.visible = raw != null
-    if (raw == null) return null
+    if (raw == null) { this.liveBad = []; this.liveIssues = []; return null }
     if (n.flip) raw = 180 - raw
     this.smoothed = this.smoothed == null ? raw : SMOOTHING * raw + (1 - SMOOTHING) * this.smoothed
     const a = this.smoothed
     this.lastAngle = n.flip ? 180 - a : a
     const top = n.top
     const m = bodyMetrics(lm)
+    this.liveBad = this.#issues(m)
+    this.liveIssues = this.liveBad.slice()
     if (!this.armed) {
       if (a >= top) this.armed = true
       return null
     }
     if (this.phase === 'ready') {
-      this.liveBad = []
       if (a < top - DESCENT_MARGIN) { this.phase = 'down'; this.startMs = tMs; this.minAngle = a; this.depthReached = false; this.deepest = m }
       return null
     }
     if (a < this.minAngle) { this.minAngle = a; this.deepest = m }
     if (a < n.count_below) this.depthReached = true
-    this.liveIssues = this.depthReached ? this.#issues(this.deepest) : []
-    this.liveBad = this.#issues(m)
+    this.liveIssues = this.depthReached ? this.#issues(this.deepest) : this.liveBad.slice()
     if (a >= top) {
       this.phase = 'ready'
-      this.liveBad = []
       if (!this.depthReached) return null
       const rep = this.#finish(tMs)
-      this.liveIssues = []
+      this.liveIssues = this.liveBad.slice()
       return rep
     }
     return null
@@ -201,20 +200,22 @@ export class HoldCounter {
     const m = bodyMetrics(lm)
     const raw = m[h.metric]
     this.visible = raw != null
-    if (raw == null) { this.holding = false; this.holdMsNow = 0; return null }
+    if (raw == null) { this.holding = false; this.holdMsNow = 0; this.liveIssues = []; this.liveBad = []; return null }
     this.smoothed = this.smoothed == null ? raw : SMOOTHING * raw + (1 - SMOOTHING) * this.smoothed
     const a = this.smoothed
     this.lastAngle = a
-    if (!(h.min <= a && a <= h.max)) { this.holding = false; this.holdMsNow = 0; this.liveIssues = []; this.liveBad = []; return null }
+    const nowBad = []
+    for (const c of this.cfg.checks || []) {
+      if (breached(c.op, m[c.metric], c.limit)) nowBad.push(c.id)
+    }
+    // Show form corrections even before a valid hold has started or while the hold angle is lost.
+    this.liveBad = nowBad
+    this.liveIssues = nowBad
+    if (!(h.min <= a && a <= h.max)) { this.holding = false; this.holdMsNow = 0; return null }
     if (!this.holding) { this.holding = true; this.startMs = tMs; this.frames = 0; this.bad = {}; this.sum = 0 }
     this.frames += 1
     this.sum += a
-    const nowBad = []
-    for (const c of this.cfg.checks || []) {
-      if (breached(c.op, m[c.metric], c.limit)) { this.bad[c.id] = (this.bad[c.id] || 0) + 1; nowBad.push(c.id) }
-    }
-    this.liveIssues = nowBad
-    this.liveBad = nowBad
+    for (const id of nowBad) this.bad[id] = (this.bad[id] || 0) + 1
     this.holdMsNow = tMs - this.startMs
     if (this.holdMsNow >= this.cfg.hold_ms) {
       const issues = Object.entries(this.bad).filter(([, k]) => k >= 0.25 * this.frames).map(([id]) => id)
