@@ -21,13 +21,30 @@ NOTICE = ('Flexoryn Home gives basic movement feedback from your phone camera. I
 
 
 def sync_catalog():
+    """Keep the live library aligned with the curated catalog without deleting workout history."""
+    desired_slugs = []
     for e in CATALOG:
-        HomeExercise.objects.update_or_create(slug=e['slug'], defaults={k: v for k, v in e.items() if k != 'slug'})
+        slug = e['slug']
+        desired_slugs.append(slug)
+        defaults = {k: v for k, v in e.items() if k != 'slug'}
+        defaults['is_active'] = True
+        obj, created = HomeExercise.objects.get_or_create(slug=slug, defaults=defaults)
+        if not created:
+            changed = []
+            for field, value in defaults.items():
+                if getattr(obj, field) != value:
+                    setattr(obj, field, value)
+                    changed.append(field)
+            if changed:
+                obj.save(update_fields=[*changed, 'updated_at'])
+
+    # Retire unselected exercises, but retain their rows so older sessions and receipts remain readable.
+    HomeExercise.objects.exclude(slug__in=desired_slugs).update(is_active=False)
+    HomeAssignment.objects.filter(is_active=True).exclude(exercise__slug__in=desired_slugs).update(is_active=False)
 
 
 def exercises():
-    if HomeExercise.objects.count() < len(CATALOG):
-        sync_catalog()
+    sync_catalog()
     return HomeExercise.objects.filter(is_active=True)
 
 
