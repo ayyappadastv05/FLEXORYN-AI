@@ -39,7 +39,7 @@ export default function HomeExercise() {
           {a && <div className="mb-6"><Note tone="blue" icon={CheckCircle2} title="Assigned by your trainer">{a.sets} sets of {a.reps_per_set} ({a.target_reps} reps).{a.note && ` ${a.note}`}</Note></div>}
           <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_1fr]">
             <div className="space-y-3">
-              <ExerciseFigure config={c} />
+              <ExerciseFigure config={c} slug={e.slug} view={e.camera_view} />
               <p className="text-center text-xs text-ink-500">Guide animation: a simple figure showing the movement.</p>
             </div>
             <div className="space-y-6">
