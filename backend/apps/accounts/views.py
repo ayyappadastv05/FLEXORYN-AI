@@ -114,7 +114,7 @@ class AuthConfigView(APIView):
     throttle_scope = 'public'
 
     def get(self, request):
-        data = {'demo_mode': settings.DEMO_MODE, 'email_live': is_live(), 'password_login': True,
+        data = {'demo_mode': settings.DEMO_MODE, 'email_live': is_live(), 'password_login': True, 'google_client_id': settings.GOOGLE_CLIENT_ID,
                 'otp': {'length': otp.LENGTH, 'ttl_seconds': settings.OTP_TTL_SECONDS, 'resend_seconds': settings.OTP_RESEND_SECONDS}}
         if settings.DEMO_MODE:
             accounts = []
