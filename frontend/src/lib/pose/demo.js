@@ -185,8 +185,10 @@ function poseFor(config, tMs, opts) {
   }
 
   // Back and shoulder patterns: hinge rows, seated pulls, face pulls, presses and raises.
-  if (slug === 'inverted-row' || slug === 'floor-press') {
-    // The lying setup above already applies the floor position.
+  if (slug === 'inverted-row') {
+    move(lm, UPPER, 0, -0.07)
+  } else if (slug === 'floor-press') {
+    move(lm, UPPER, 0, 0.07)
   } else if (slug === 'band-seated-row') {
     move(lm, LEGS, 0.05, 0.12)
   } else if (slug === 'single-arm-row') {
