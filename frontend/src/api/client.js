@@ -6,7 +6,7 @@ const BASE_KEY = 'flexoryn.apiBase';
 /** Where the API lives. On the website it is the same address as the page (empty). In the Android app there is no "same address", so the
  *  server address is typed once on the sign-in screen and remembered. A build can also bake one in with VITE_API_BASE_URL. */
 export const apiBase = {
-  get() { try { return localStorage.getItem(BASE_KEY) || import.meta.env.VITE_API_BASE_URL || ''; } catch { return import.meta.env.VITE_API_BASE_URL || ''; } },
+  get() { const fallback = import.meta.env.PROD ? 'https://flexoryn-ai.onrender.com' : ''; try { return localStorage.getItem(BASE_KEY) || import.meta.env.VITE_API_BASE_URL || fallback; } catch { return import.meta.env.VITE_API_BASE_URL || fallback; } },
   set(url) { try { if (url) localStorage.setItem(BASE_KEY, url.replace(/\/+$/, '')); else localStorage.removeItem(BASE_KEY); } catch { /* storage blocked */ } },
 };
 const BASE = '';   // kept so older references still compile; the live value is apiBase.get()
