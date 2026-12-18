@@ -21,7 +21,7 @@ export function ExerciseFigure({ config, slug, view, className = '' }) {
     const loop = () => { const lm = demoFrame(config, performance.now() - t0, { repMs: 3000, slug, view }); drawSkeleton(canvas, lm, { show: readouts(config, lm) }); raf = requestAnimationFrame(loop); };
     loop();
     return () => cancelAnimationFrame(raf);
-  }, [config]);
+  }, [config, slug, view]);
   return <canvas ref={ref} width={360} height={360} role="img" aria-label="Animated guide of the movement" className={`aspect-square w-full rounded-2xl border border-navy-600/60 bg-[#0b0b0b] ${className}`} />;
 }
 
