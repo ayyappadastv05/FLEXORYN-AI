@@ -8,7 +8,7 @@ import { fdate, fdatetime } from '../../../lib/format.js';
 import { AnalysisView, ExerciseFigure, SafetyNote, mmss } from '../home/shared.jsx';
 
 const LEVEL = { beginner: 'green', intermediate: 'orange' };
-export const PARTS = [['legs', 'Legs'], ['glutes', 'Glutes'], ['chest', 'Chest'], ['back', 'Back'], ['shoulders', 'Shoulders'], ['arms', 'Arms'], ['core', 'Core']];
+export const PARTS = [['legs', 'Legs'], ['chest', 'Chest'], ['back', 'Back'], ['shoulders', 'Shoulders'], ['arms', 'Arms'], ['core', 'Core']];
 export const EQUIPMENT = { none: 'No equipment', dumbbell: 'Dumbbells', band: 'Band', chair: 'Chair', wall: 'Wall', table: 'Table', towel: 'Towel' };
 
 function ExerciseMenu({ list }) {
@@ -144,7 +144,7 @@ export default function HomeWorkout() {
             </Card>
           )}
 
-          <Card title="Choose an exercise" subtitle="12 focused exercises. Each targets a different movement or muscle purpose, with no duplicate variations.">
+          <Card title="Choose an exercise" subtitle="11 focused exercises. Each targets a different movement or muscle purpose, with no duplicate variations.">
             <Async q={ex}>{(list) => <ExerciseMenu list={list} />}</Async>
           </Card>
 
