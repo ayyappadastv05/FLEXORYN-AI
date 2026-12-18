@@ -36,6 +36,7 @@ function ExerciseMenu({ list }) {
           <Link key={e.id} to={`/client/home-workout/${e.slug}`} className="group rounded-2xl border border-navy-600/60 p-4 transition hover:border-brand-500/60 hover:shadow-glow">
             <div className="mb-2 flex items-start justify-between gap-2"><h3 className="h-display text-lg font-semibold text-ink-100">{e.name}</h3><Badge tone={LEVEL[e.difficulty] || 'gray'}>{e.difficulty}</Badge></div>
             <p className="text-xs text-ink-400">{e.muscles.join(', ')}</p>
+            <p className="mt-2 text-sm text-ink-300">{e.description}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-500">
               <Badge tone="gray">{EQUIPMENT[e.config.equipment] || e.config.equipment}</Badge>
               <span>{e.config.mode === 'hold' ? 'Timed hold' : 'Rep count'} · {e.camera_view}-on camera</span>
@@ -143,7 +144,7 @@ export default function HomeWorkout() {
             </Card>
           )}
 
-          <Card title="Choose an exercise" subtitle="Pick a body part, then an exercise. Each one has a short guide before you start">
+          <Card title="Choose an exercise" subtitle="12 focused exercises. Each targets a different movement or muscle purpose, with no duplicate variations.">
             <Async q={ex}>{(list) => <ExerciseMenu list={list} />}</Async>
           </Card>
 
