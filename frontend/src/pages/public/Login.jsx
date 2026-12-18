@@ -24,6 +24,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const googleButton = useRef(null);
   useEffect(() => {
+    if (portal !== 'client') return;
     const clientId = config?.google_client_id;
     if (!clientId || !googleButton.current) return;
     let cancelled = false;
@@ -56,7 +57,7 @@ export default function Login() {
       document.head.appendChild(script);
     }
     return () => { cancelled = true; };
-  }, [config?.google_client_id, googleLogin]);
+  }, [config?.google_client_id, googleLogin, portal]);
   const next = sp.get('next');
   const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null;
   if (user) return <Navigate to={safeNext || homeFor(user.role)} replace />;
@@ -79,12 +80,16 @@ export default function Login() {
             {error && <p className="rounded-xl border border-bad-500/40 bg-bad-500/10 px-3 py-2 text-sm text-bad-400" role="alert">{error}</p>}
             <Button type="submit" icon={LogIn} loading={busy} disabled={!value.trim() || !password} className="w-full">Sign in as {ROLE_LABEL[portal]}</Button>
           </form>
+          {portal === 'client' && (
+            <>
           <div className="my-6 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-ink-400"><span className="h-px flex-1 bg-line" /><span className="whitespace-nowrap">Or continue with</span><span className="h-px flex-1 bg-line" /></div>
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3 shadow-inner shadow-black/10">
             <div className="flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-2 py-1" ref={googleButton} aria-label="Continue with Google">
               {!config?.google_client_id && <p className="px-2 text-center text-xs text-slate-600">Google sign-in is being configured. You can still use password or demo login.</p>}
             </div>
           </div>
+            </>
+          )}
           <p className="mt-4 text-center text-sm text-ink-400">New here? <Link to="/register" className="font-semibold text-lime-300 hover:text-ink-100">Create a client account</Link></p>
         </div>
         {config?.demo_mode && (() => {
