@@ -148,7 +148,7 @@ function poseFor(config, tMs, opts) {
   if (slug === 'single-leg-bridge') {
     move(lm, side > 0 ? RIGHT : LEFT, 0.07 * side, -0.04)
   } else if (slug === 'hip-thrust') {
-    // The lying setup already distinguishes a hip thrust from standing hinge work.
+    move(lm, [0, 11, 12, 23, 24, 25, 26], 0, -0.07)
   } else if (slug === 'donkey-kick' || slug === 'bird-dog') {
     move(lm, side > 0 ? RIGHT : LEFT, 0.05 * side, -0.06)
   } else if (slug === 'standing-kickback') {
@@ -177,7 +177,7 @@ function poseFor(config, tMs, opts) {
     move(lm, RIGHT, -0.04, 0)
   } else if (slug === 'staggered-push-up') {
     move(lm, LEFT, 0.08, -0.015)
-  } else if (slug === 'pike-push-up' || slug === 'pike-hold') {
+  } else if (slug === 'pike-push-up') {
     move(lm, [23, 24], 0, -0.13)
     move(lm, [25, 26, 27, 28], 0, -0.04)
   } else if (slug === 'shoulder-tap') {
@@ -189,6 +189,8 @@ function poseFor(config, tMs, opts) {
     // The lying setup above already applies the floor position.
   } else if (slug === 'band-seated-row') {
     move(lm, LEGS, 0.05, 0.12)
+  } else if (slug === 'single-arm-row') {
+    move(lm, RIGHT, 0.06, -0.02)
   } else if (slug === 'face-pull') {
     move(lm, UPPER, 0, -0.10)
   } else if (slug === 'band-lat-pulldown' || slug === 'overhead-press' || slug === 'overhead-tricep-extension' || slug === 'arm-raise-overhead' || slug === 'wall-slide') {
@@ -204,6 +206,10 @@ function poseFor(config, tMs, opts) {
     move(lm, RIGHT, 0.035, 0.015)
   } else if (slug === 'upright-row') {
     move(lm, UPPER, 0, -0.11)
+  } else if (['hammer-curl', 'reverse-curl', 'zottman-curl'].includes(slug)) {
+    rotate(lm, UPPER, slug === 'hammer-curl' ? -7 : slug === 'reverse-curl' ? 7 : 12, [0.5, 0.58])
+  } else if (slug === 'band-pushdown') {
+    move(lm, UPPER, 0, 0.08)
   } else if (slug === 'concentration-curl') {
     move(lm, LEGS, 0, 0.08)
     rotate(lm, UPPER, 12, [0.5, 0.58])
