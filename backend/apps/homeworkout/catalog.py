@@ -121,8 +121,7 @@ _X = [
        'Press through your heels and lift your hips without arching your lower back.',
        'Pause briefly at the top, then lower slowly.'],
       (140, 160, 168, 1200),
-      [C('knee', 'gt', 125, 'Bring your feet closer so your knees stay bent.'),
-       C('hip_tilt', 'gt', 18, 'Keep both sides of your pelvis level.')],
+      [C('knee', 'gt', 125, 'Bring your feet closer so your knees stay bent.')],
       direction='up'),
 
     # Back: horizontal pull with a controlled hip hinge.
@@ -203,7 +202,7 @@ _X = [
        'Bring one knee toward your chest while rotating the opposite shoulder toward it.',
        'Alternate sides slowly; keep your neck relaxed and avoid pulling your head.'],
       (150, 110, 95, 900),
-      [C('hip_tilt', 'gt', 22, 'Keep your pelvis controlled while alternating sides.')],
+      [],
       how='min'),
 ]
 
