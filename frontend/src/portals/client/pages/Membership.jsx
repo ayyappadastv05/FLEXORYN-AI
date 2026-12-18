@@ -23,6 +23,7 @@ function BuyModal({ plan, open, onClose, onPaid }) {
   const [qErr, setQErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [phase, setPhase] = useState('');
+  const [mockOrder, setMockOrder] = useState(null);
   const offers = useFetch('/api/offers/active/', { enabled: open });
 
   const getQuote = async (c = code) => {
@@ -39,10 +40,8 @@ function BuyModal({ plan, open, onClose, onPaid }) {
     try {
       const o = (await api.post('/api/payments/create-order/', { plan: plan.id, ...(applied ? { coupon_code: applied } : {}) })).data;
       if (o.gateway.mode === 'mock') {
-        setPhase('Waiting for the test payment...');
-        const m = (await api.post('/api/payments/mock-checkout/', { order_id: o.order_id, outcome: 'success' })).data;
-        if (m.outcome !== 'success') { await api.post('/api/payments/report-failure/', { order_id: o.order_id, reason: m.error || 'Failed' }); throw new Error(m.error || 'The test payment failed.'); }
-        await verify(m);
+        setMockOrder(o);
+        setPhase('');
       } else {
         await loadRazorpay();
         await new Promise((resolve, reject) => {
@@ -57,9 +56,31 @@ function BuyModal({ plan, open, onClose, onPaid }) {
       }
     } catch (e) { toast.error(errMsg(e, e.message)); } finally { setBusy(false); setPhase(''); }
   };
+  const completeDemoPayment = async (outcome) => {
+    if (!mockOrder) return;
+    setBusy(true);
+    setPhase(outcome === 'success' ? 'Processing demo payment...' : 'Cancelling demo payment...');
+    try {
+      if (outcome === 'failure') {
+        await api.post('/api/payments/report-failure/', { order_id: mockOrder.order_id, reason: 'Demo payment cancelled by user' });
+        setMockOrder(null);
+        toast.info('Demo payment cancelled. No money was charged.');
+        return;
+      }
+      const result = (await api.post('/api/payments/mock-checkout/', { order_id: mockOrder.order_id, outcome: 'success' })).data;
+      if (result.outcome !== 'success') throw new Error(result.error || 'Demo payment failed.');
+      await verify(result);
+      setMockOrder(null);
+    } catch (e) {
+      toast.error(errMsg(e, e.message));
+    } finally {
+      setBusy(false);
+      setPhase('');
+    }
+  };
   const total = quote?.amount ?? plan?.price;
   return (
-    <Modal open={open} onClose={busy ? () => {} : onClose} title={`Buy ${plan?.name || ''}`} size="md" footer={<><Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button><Button icon={CreditCard} loading={busy} onClick={pay}>Pay {inr2(total)}</Button></>}>
+    <Modal open={open} onClose={busy ? () => {} : onClose} title={`Buy ${plan?.name || ''}`} size="md" footer={<><Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button><Button icon={CreditCard} loading={busy} onClick={pay} disabled={Boolean(mockOrder)}>Pay {inr2(total)}</Button></>}>
       {plan && (
         <div className="space-y-4">
           <KeyValue items={[['Plan', plan.name], ['Duration', `${plan.duration_days} days`], ['Price', inr2(plan.price)]]} cols={3} />
@@ -67,6 +88,12 @@ function BuyModal({ plan, open, onClose, onPaid }) {
           {offers.data?.length > 0 && <div className="flex flex-wrap gap-2">{(Array.isArray(offers.data) ? offers.data : offers.data.results || []).filter((o) => !o.applicable_plans?.length || o.applicable_plans.includes(plan.id)).map((o) => <button key={o.id} onClick={() => { setCode(o.code); getQuote(o.code); }} className="inline-flex items-center gap-1 rounded-full border border-navy-500 px-3 py-1 text-xs text-ink-300 hover:border-brand-400"><Tag className="h-3 w-3" />{o.code} - {o.title}</button>)}</div>}
           {quote && <div className="rounded-xl border border-ok-500/40 bg-ok-500/10 p-3 text-sm"><div className="flex justify-between"><span>Original</span><span>{inr2(quote.original_amount)}</span></div>{quote.discount_amount > 0 && <div className="flex justify-between text-ok-400"><span>Discount ({quote.offer})</span><span>-{inr2(quote.discount_amount)}</span></div>}<div className="mt-1 flex justify-between border-t border-ok-500/30 pt-1 font-semibold text-ink-100"><span>You pay</span><span>{inr2(quote.amount)}</span></div></div>}
           <p className="text-xs text-ink-500">The price is calculated by the server. Your membership starts only after the payment is verified.</p>
+          {mockOrder && <div className="space-y-3 rounded-2xl border border-brand-400/40 bg-brand-400/10 p-4" data-testid="demo-payment-panel">
+            <div className="flex items-center justify-between gap-2"><p className="font-semibold text-ink-100">Flexoryn Demo Payment</p><span className="rounded-full bg-brand-400/20 px-2 py-1 text-[10px] font-bold uppercase text-brand-300">Test mode</span></div>
+            <p className="text-sm text-ink-300">This is a simulated checkout. No real money will be charged.</p>
+            <p className="text-lg font-bold text-ink-100">{inr2(mockOrder.amount)} <span className="text-xs font-normal text-ink-400"> · {mockOrder.plan_name}</span></p>
+            <div className="flex flex-wrap gap-2"><Button loading={busy} onClick={() => completeDemoPayment('success')}>Complete demo payment</Button><Button variant="secondary" disabled={busy} onClick={() => completeDemoPayment('failure')}>Cancel payment</Button></div>
+          </div>}
           {phase && <p className="flex items-center gap-2 text-sm text-lime-300"><Spinner className="h-4 w-4" />{phase}</p>}
         </div>
       )}
