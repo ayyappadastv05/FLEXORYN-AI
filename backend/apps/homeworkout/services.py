@@ -196,7 +196,7 @@ def trainer_client(user, client_id):
 def trainer_overview(user, client_id):
     client = trainer_client(user, client_id)
     shared = settings_for(client).share_with_trainer
-    assignments = HomeAssignment.objects.filter(client=client, trainer=client.assigned_trainer).select_related('exercise').order_by('-id')[:20]
+    assignments = HomeAssignment.objects.filter(client=client, trainer=client.assigned_trainer, is_active=True, exercise__is_active=True).select_related('exercise').order_by('-id')[:20]
     return client, shared, assignments, (list(sessions_for(client, 15)) if shared else []), (stats(client) if shared else None)
 
 
@@ -225,4 +225,4 @@ def cancel_assignment(user, pk, request=None):
 
 
 def assignments_for_client(client):
-    return HomeAssignment.objects.filter(client=client, is_active=True).select_related('exercise', 'trainer__user').order_by('due_on', '-id')
+    return HomeAssignment.objects.filter(client=client, is_active=True, exercise__is_active=True).select_related('exercise', 'trainer__user').order_by('due_on', '-id')
