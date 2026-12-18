@@ -42,7 +42,7 @@ export default function Login() {
       });
       window.google.accounts.id.renderButton(googleButton.current, {
         type: 'standard', theme: 'outline', size: 'large',
-        text: 'continue_with', shape: 'rectangular',
+        text: 'continue_with', shape: 'pill',
         logo_alignment: 'left', width: 340,
       });
     };
@@ -79,9 +79,11 @@ export default function Login() {
             {error && <p className="rounded-xl border border-bad-500/40 bg-bad-500/10 px-3 py-2 text-sm text-bad-400" role="alert">{error}</p>}
             <Button type="submit" icon={LogIn} loading={busy} disabled={!value.trim() || !password} className="w-full">Sign in as {ROLE_LABEL[portal]}</Button>
           </form>
-          <div className="my-6 flex items-center gap-3 text-xs text-ink-400"><span className="h-px flex-1 bg-line" /><span className="whitespace-nowrap"><b className="text-ink-200">Login</b> with Others</span><span className="h-px flex-1 bg-line" /></div>
-          <div className="flex min-h-12 w-full items-center justify-center" ref={googleButton} aria-label="Continue with Google">
-            {!config?.google_client_id && <p className="text-center text-xs text-ink-400">Google sign-in needs OAuth setup. Password and demo login remain available.</p>}
+          <div className="my-6 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-ink-400"><span className="h-px flex-1 bg-line" /><span className="whitespace-nowrap">Or continue with</span><span className="h-px flex-1 bg-line" /></div>
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3 shadow-inner shadow-black/10">
+            <div className="flex min-h-12 w-full items-center justify-center rounded-xl bg-white px-2 py-1" ref={googleButton} aria-label="Continue with Google">
+              {!config?.google_client_id && <p className="px-2 text-center text-xs text-slate-600">Google sign-in is being configured. You can still use password or demo login.</p>}
+            </div>
           </div>
           <p className="mt-4 text-center text-sm text-ink-400">New here? <Link to="/register" className="font-semibold text-lime-300 hover:text-ink-100">Create a client account</Link></p>
         </div>
