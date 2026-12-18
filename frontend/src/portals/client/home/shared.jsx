@@ -12,13 +12,13 @@ export function SafetyNote({ className }) {
 }
 
 /** A looping stick-figure that shows the movement, drawn with the same code as the live skeleton. Decorative guide, not a person. */
-export function ExerciseFigure({ config, className = '' }) {
+export function ExerciseFigure({ config, slug, view, className = '' }) {
   const ref = useRef(null);
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas || !config) return undefined;
     let raf; const t0 = performance.now();
-    const loop = () => { const lm = demoFrame(config, performance.now() - t0, { repMs: 3000 }); drawSkeleton(canvas, lm, { show: readouts(config, lm) }); raf = requestAnimationFrame(loop); };
+    const loop = () => { const lm = demoFrame(config, performance.now() - t0, { repMs: 3000, slug, view }); drawSkeleton(canvas, lm, { show: readouts(config, lm) }); raf = requestAnimationFrame(loop); };
     loop();
     return () => cancelAnimationFrame(raf);
   }, [config]);
