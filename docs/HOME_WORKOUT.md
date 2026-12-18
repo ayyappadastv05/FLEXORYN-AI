@@ -1,6 +1,6 @@
 # Flexoryn Home: AI home workout and posture monitoring
 
-Flexoryn Home lets a member work out at home with the phone camera. A pose detector finds the body's joints, simple rules on joint angles count repetitions and flag basic posture issues, and a summary is saved for the member (and, if they allow it, their trainer). It starts with three exercises: **squat**, **push-up** and **forward lunge**.
+Flexoryn Home gives members a focused library of **12 distinct exercises**. Each exercise has a specific movement, muscle focus, instructions and camera checks. The library covers legs, glutes, chest, back, shoulders, arms and core. Similar variations were intentionally removed so the member can choose a clear purpose instead of browsing a long list.
 
 It follows the project rules: the camera suggests, people decide; no diagnosis, no medical advice, no body-fat or photo judging; admins and technicians never see any of it.
 
@@ -9,7 +9,7 @@ It follows the project rules: the camera suggests, people decide; no diagnosis, 
 1. **Choose** an exercise (or start one your trainer assigned). A guide screen shows an animated figure, step-by-step instructions, phone set-up tips and the exact rules the camera checks.
 2. **Accept the camera notice** once (what is and is not stored). Withdraw it any time.
 3. **Start.** The browser or Android app opens the camera and loads the pose model that is bundled inside the app (no CDN, nothing uploaded). A 3-2-1 countdown lets you get in position.
-4. **Live monitoring.** MediaPipe Pose returns 33 body landmarks per frame. The rule engine turns them into a joint angle (knee for squat and lunge, elbow for push-up), runs a small state machine (standing, going down, back up) and counts a repetition only when the angle went below the counting limit and came back. A live panel shows reps, the angle, and one plain sentence of feedback. If the body is not in view it says so instead of counting.
+4. **Live monitoring.** MediaPipe Pose returns 33 body landmarks per frame. The rule engine tracks the selected exercise's joint angle and checks its posture conditions continuously while the relevant landmarks are visible, including before the first repetition and while entering a hold. A live panel shows reps, angles and correction messages. The relevant skeleton lines turn red when a configured form rule is broken and remain green when it is within the reference range. If the body is not in view it says so instead of counting.
 5. **Finish** (or the target is reached). A summary shows reps, time, how many reps had no flagged condition, average and best lowest angle, the feedback lines and a per-rep table.
 6. **Save or discard.** Only the summary is stored: the repetition records (lowest angle, time, flagged conditions) and the totals worked out from them. **No video or images are ever saved or uploaded.**
 7. **Trainer connectivity.** A trainer can assign an exercise (sets, reps, due date, note). The member is notified. When the member reaches the target, the assignment is marked done and the trainer is notified, provided the member shares summaries.
@@ -20,9 +20,18 @@ Kept in one file, `backend/apps/homeworkout/catalog.py`, and sent to the app wit
 
 | Exercise | Joint | Counts when below | Back up above | Range flag if lowest angle above | Too fast if under | Posture checks at the lowest point |
 |---|---|---|---|---|---|---|
-| Squat | knee (average of visible sides) | 120 degrees | 150 degrees | 105 degrees | 1.2 s | torso lean over 55 degrees; left/right knee difference over 30 degrees |
-| Push-up | elbow (average) | 110 degrees | 145 degrees | 95 degrees | 0.9 s | shoulder-hip-ankle line under 155 degrees |
-| Forward lunge | knee (the more bent side) | 125 degrees | 150 degrees | 110 degrees | 1.4 s | torso lean over 30 degrees |
+| Squat | knee | 120 degrees | 150 degrees | 105 degrees | 1.2 s | torso lean and left/right knee balance |
+| Push-up | elbow | 110 degrees | 145 degrees | 95 degrees | 0.9 s | shoulder-hip-ankle body line |
+| Forward lunge | knee | 125 degrees | 150 degrees | 110 degrees | 1.4 s | torso lean |
+| Glute bridge | hip | opens above 160 degrees | returns below 150 degrees | 168 degrees | 1.2 s | knee bend |
+| Bent-over row | elbow | 100 degrees | 140 degrees | 85 degrees | 1.2 s | hip hinge and torso angle |
+| Bird dog | hip | 120 degrees | 150 degrees | 105 degrees | 1.4 s | trunk line and torso position |
+| Overhead press | elbow | opens above 160 degrees | returns below 110 degrees | 168 degrees | 1.2 s | leaning back |
+| Lateral raise | shoulder | opens above 80 degrees | returns below 40 degrees | 88 degrees | 1.2 s | elbow bend and torso swing |
+| Bicep curl | elbow | 70 degrees | 145 degrees | 55 degrees | 1.2 s | upper-arm movement and torso swing |
+| Overhead tricep extension | elbow | opens above 150 degrees | returns below 100 degrees | 165 degrees | 1.4 s | upper-arm angle and leaning back |
+| Plank | body line hold | held in 150–180 degree band | — | — | 20 s | shoulder-hip-ankle body line |
+| Bicycle crunch | hip | 110 degrees | 140 degrees | 95 degrees | 0.9 s | movement range and controlled pace |
 
 Feedback texts are fixed sentences, for example "Maintain a controlled movement.", "Complete the movement within the recommended range.", "Adjust your body position. Keep your chest up." Nothing is generated.
 
@@ -73,7 +82,7 @@ The report was read as 15 sections. This table maps its topics to the build (sec
 | Session tracking and history | Saved summaries, per-rep table, totals, delete |
 | Trainer connectivity | Assign, notify, completion alert, trainer card, consent-based visibility |
 | Step-by-step workflow (10 steps) | Choose, guide, consent, start, position, live monitor, count, feedback, summary, save or discard |
-| Squat first, then push-up and lunge | All three included, squat listed first |
+| Focused exercise selection | Twelve different movements grouped by body part and muscle purpose |
 | Data entities (6) | HomeExercise, HomeWorkoutSession, RepetitionRecord, MovementAnalysis, HomeAssignment, HomeWorkoutSettings |
 | Screens (4) | Dashboard, exercise guide, live monitoring, summary |
 | Limitations, consent, no diagnosis | Camera notice, sharing switch, safety banner on every screen, no medical wording, limits listed above |
@@ -88,16 +97,26 @@ The report was read as 15 sections. This table maps its topics to the build (sec
 - `e2e/theme.spec.js` also scans the new screens for readable contrast in light and dark.
 
 
-## Body-part library (71 exercises)
+## Focused exercise library (12 exercises)
 
-Flexoryn Home now covers seven body parts, each with 10 to 15 exercises (bodyweight, chair, wall, band or light dumbbells; every exercise says what it needs):
-Legs 11, Glutes 10, Chest 10, Back 10, Shoulders 10, Arms 10, Core 10. The member picks a body part tab, then an exercise.
+The member picks a body-part tab and sees only these 12 selected movements:
+
+| Body part | Exercises | Purpose |
+|---|---|---|
+| Legs | Squat, Forward Lunge | Two-leg strength and single-leg control |
+| Glutes | Glute Bridge | Hip extension |
+| Chest | Push-up | Horizontal pushing strength |
+| Back | Bent-over Row, Bird Dog | Pulling strength and trunk stability |
+| Shoulders | Overhead Press, Lateral Raise | Overhead strength and side deltoids |
+| Arms | Bicep Curl, Overhead Tricep Extension | Elbow flexion and extension |
+| Core | Plank, Bicycle Crunch | Static bracing and controlled rotation |
+
+Each card shows the main muscles and what the movement is for. Exercise history is retained when an old exercise is removed from the active list, but old exercises are no longer offered for new sessions.
 
 **On the camera screen**
 - Each tracked angle is written in degrees next to its joint (for example "Knee 92°"), and listed in a panel beside the camera.
-- Lines are **green** while the form is inside the reference range. A line turns **red** where a rule is broken right now, for example the back
-  line while the torso leans too far, and it stays red for about a second and a half after a flagged repetition.
-- Held exercises (plank, side plank, wall sit, glute bridge hold, pike hold) count one rep per hold of the stated length, with a live hold timer.
+- Lines are **green** while the configured checks are satisfied. The corresponding lines turn **red** as soon as a posture rule is broken, including before the first repetition and while getting into a plank hold. A line also stays red briefly after a flagged repetition.
+- Plank counts one completed hold of the stated length and has a live hold timer.
 
 **After the exercise: "What to improve next time"**
 - The one to three most frequent flagged conditions, each with a fixed how-to-fix sentence and the repetition numbers where it happened.
@@ -111,4 +130,4 @@ the same rules and `e2e/home_engine.mjs` proves they give the same answers on 15
 **Honest limits**
 - The angle limits are starting values chosen from body geometry, not medical standards, and have not been tuned on real people. Try each exercise on a phone and adjust numbers in `catalog.py`.
 - A phone sees only two dimensions. Lying-down and floor exercises, and exercises where joints are hidden, are less reliable than standing side-on ones. Calf raises and wrist or head movements are not included for that reason.
-- The guide and simulated figure is a simple stick figure that moves the measured joint. It does not draw the exact pose of every exercise.
+- The guide and simulated figure uses exercise-specific starting positions and movement variations, but it is still a schematic stick figure rather than a demonstration video.
