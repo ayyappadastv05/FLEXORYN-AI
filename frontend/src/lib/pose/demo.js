@@ -148,16 +148,15 @@ function poseFor(config, tMs, opts) {
   if (slug === 'single-leg-bridge') {
     move(lm, side > 0 ? RIGHT : LEFT, 0.07 * side, -0.04)
   } else if (slug === 'hip-thrust') {
-    move(lm, [0, 11, 12], 0.02, -0.07)
+    // The lying setup already distinguishes a hip thrust from standing hinge work.
   } else if (slug === 'donkey-kick' || slug === 'bird-dog') {
-    move(lm, side > 0 ? [12, 14, 16] : [11, 13, 15], 0.05 * side, -0.08)
-    move(lm, side > 0 ? [24, 26, 28] : [23, 25, 27], 0.05 * side, -0.04)
+    move(lm, side > 0 ? RIGHT : LEFT, 0.05 * side, -0.06)
   } else if (slug === 'standing-kickback') {
     move(lm, RIGHT, -0.08, 0.015)
   } else if (slug === 'superman') {
     move(lm, [11, 12, 13, 14, 15, 16], 0, -0.06)
     move(lm, [27, 28], 0, -0.06)
-  } else if (['good-morning', 'romanian-deadlift', 'dumbbell-deadlift', 'bent-over-row', 'single-arm-row', 'tricep-kickback'].includes(slug)) {
+  } else if (['bent-over-row', 'single-arm-row', 'tricep-kickback'].includes(slug)) {
     rotate(lm, UPPER, slug === 'tricep-kickback' ? 48 : 34, [0.5, 0.58])
   }
 
@@ -169,15 +168,15 @@ function poseFor(config, tMs, opts) {
   } else if (slug === 'decline-push-up') {
     rotate(lm, ALL, 12)
   } else if (slug === 'knee-push-up') {
-    move(lm, [25, 26, 27, 28], -0.02, -0.08)
+    // The plank base already has a separate floor-level profile for this variation.
   } else if (slug === 'wide-push-up') {
     move(lm, LEFT, -0.075, 0)
     move(lm, RIGHT, 0.075, 0)
   } else if (slug === 'diamond-push-up' || slug === 'close-grip-push-up') {
-    move(lm, [13, 15], 0.045, 0)
-    move(lm, [14, 16], -0.045, 0)
+    move(lm, LEFT, 0.04, 0)
+    move(lm, RIGHT, -0.04, 0)
   } else if (slug === 'staggered-push-up') {
-    move(lm, [13, 15], 0.09, -0.015)
+    move(lm, LEFT, 0.08, -0.015)
   } else if (slug === 'pike-push-up' || slug === 'pike-hold') {
     move(lm, [23, 24], 0, -0.13)
     move(lm, [25, 26, 27, 28], 0, -0.04)
@@ -187,7 +186,7 @@ function poseFor(config, tMs, opts) {
 
   // Back and shoulder patterns: hinge rows, seated pulls, face pulls, presses and raises.
   if (slug === 'inverted-row' || slug === 'floor-press') {
-    rotate(lm, ALL, 90)
+    // The lying setup above already applies the floor position.
   } else if (slug === 'band-seated-row') {
     move(lm, LEGS, 0.05, 0.12)
   } else if (slug === 'face-pull') {
