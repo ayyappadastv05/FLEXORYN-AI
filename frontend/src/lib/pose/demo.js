@@ -5,7 +5,7 @@ import { normalised } from './engine.js'
 const rad = (d) => (d * Math.PI) / 180
 const at = (o, d, len) => [o[0] + len * Math.cos(d), o[1] + len * Math.sin(d)]
 
-export function synthLandmarks(joint, thetaDeg, { lean = 10, imbalance = 0, lineDev = 0, upright = false } = {}) {
+export function synthLandmarks(joint, thetaDeg, { lean = 10, imbalance = 0, lineDev = 0, upright = false, armPose = 'hanging' } = {}) {
   const lm = Array.from({ length: 33 }, () => [0, 0, 0])
   const th = rad(thetaDeg)
   const set = (i, p) => { lm[i] = [p[0], p[1], 0.99] }
@@ -38,10 +38,31 @@ export function synthLandmarks(joint, thetaDeg, { lean = 10, imbalance = 0, line
     for (const [s, e, w, h, k, a] of [[11, 13, 15, 23, 25, 27], [12, 14, 16, 24, 26, 28]]) { set(s, shoulder); set(e, elbow); set(w, wrist); set(h, hip); set(k, knee); set(a, ankle) }
     set(0, [shoulder[0], shoulder[1] - 0.09])
     shift = 0.15
+  } else if (joint === 'elbow' && armPose === 'overhead') {
+    const shoulder = [0.5, 0.28], hip = [0.5, 0.58], knee = [0.5, 0.76], ankle = [0.5, 0.93]
+    const elbow = [0.5, 0.12]
+    const wrist = at(elbow, rad(90 - thetaDeg), 0.15)
+    for (const [s, e, w, h, k, a] of [[11, 13, 15, 23, 25, 27], [12, 14, 16, 24, 26, 28]]) { set(s, shoulder); set(e, elbow); set(w, wrist); set(h, hip); set(k, knee); set(a, ankle) }
+    set(0, [shoulder[0], shoulder[1] - 0.09])
+    shift = 0.15
+  } else if (joint === 'elbow' && armPose === 'press') {
+    const shoulder = [0.5, 0.28], hip = [0.5, 0.58], knee = [0.5, 0.76], ankle = [0.5, 0.93]
+    for (const [s, e, w, h, k, a, direction] of [
+      [11, 13, 15, 23, 25, 27, -1],
+      [12, 14, 16, 24, 26, 28, 1],
+    ]) {
+      const sh = [shoulder[0] + direction * 0.025, shoulder[1]]
+      const elbow = [shoulder[0] + direction * 0.15, shoulder[1] + 0.12]
+      const base = Math.atan2(sh[1] - elbow[1], sh[0] - elbow[0])
+      const wrist = at(elbow, base + th, 0.15)
+      set(s, sh); set(e, elbow); set(w, wrist); set(h, hip); set(k, knee); set(a, ankle)
+    }
+    set(0, [shoulder[0], shoulder[1] - 0.09])
+    shift = 0.15
   } else if (joint === 'elbow' && upright) {
     const shoulder = [0.5, 0.28], hip = [0.5, 0.58], knee = [0.5, 0.76], ankle = [0.5, 0.93]
     const elbow = [0.5, 0.44]
-    const wrist = at(elbow, rad(-90) + th, 0.15)
+    const wrist = at(elbow, rad(90 - thetaDeg), 0.15)
     for (const [s, e, w, h, k, a] of [[11, 13, 15, 23, 25, 27], [12, 14, 16, 24, 26, 28]]) { set(s, shoulder); set(e, elbow); set(w, wrist); set(h, hip); set(k, knee); set(a, ankle) }
     set(0, [shoulder[0], shoulder[1] - 0.09])
     shift = 0.15
@@ -99,14 +120,32 @@ function poseFor(config, tMs, opts) {
   const metric = held ? config.hold.metric : config.joint
   const angle = held ? (metric === 'body_line' ? 100 : (config.hold.min + config.hold.max) / 2) : demoAngle(config, tMs, opts)
   const upright = metric === 'elbow' && (config.pose === 'standing' || config.pose === 'hinge' || config.pose === 'lying' || slug === 'wall-push-up')
+  const armPose = slug === 'overhead-tricep-extension' ? 'overhead' : slug === 'overhead-press' ? 'press' : 'hanging'
   const lm = synthLandmarks(metric === 'body_line' ? 'elbow' : metric, angle, {
     upright,
+    armPose,
     lineDev: held && metric === 'body_line' ? 180 - (config.hold.min + config.hold.max) / 2 : 0,
   })
 
   // Put the figure into the exercise's real starting posture before adding its movement variation.
   if (config.pose === 'lying' || config.pose === 'quadruped' || (config.pose === 'plank' && metric === 'knee')) {
     rotate(lm, ALL, 90)
+  }
+  if (slug === 'glute-bridge') {
+    // Bridge feet sit near the hips, leaving the knees bent instead of fully straight.
+    for (const [k, a] of [[25, 27], [26, 28]]) {
+      lm[a][0] = lm[k][0] + 0.18
+      lm[a][1] = lm[k][1]
+    }
+  }
+  if (slug === 'bird-dog') {
+    // Keep the guide's shoulder-hip-ankle line straight in its all-fours start position.
+    for (const [s, h, a] of [[11, 23, 27], [12, 24, 28]]) {
+      const dx = lm[s][0] - lm[h][0], dy = lm[s][1] - lm[h][1]
+      const length = Math.hypot(dx, dy) || 1
+      lm[a][0] = lm[h][0] - (dx / length) * 0.36
+      lm[a][1] = lm[h][1] - (dy / length) * 0.36
+    }
   }
   if (config.pose === 'hinge' && metric === 'elbow') rotate(lm, UPPER, 35, [0.5, 0.58])
   if (config.pose === 'quadruped') {
