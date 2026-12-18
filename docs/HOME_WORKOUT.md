@@ -1,6 +1,6 @@
 # Flexoryn Home: AI home workout and posture monitoring
 
-Flexoryn Home gives members a focused library of **12 distinct exercises**. Each exercise has a specific movement, muscle focus, instructions and camera checks. The library covers legs, glutes, chest, back, shoulders, arms and core. Similar variations were intentionally removed so the member can choose a clear purpose instead of browsing a long list.
+Flexoryn Home gives members a focused library of **11 distinct exercises**. Each exercise has a specific movement, muscle focus, instructions and camera checks. The library covers legs, chest, back, shoulders, arms and core. Similar variations were intentionally removed so the member can choose a clear purpose instead of browsing a long list.
 
 It follows the project rules: the camera suggests, people decide; no diagnosis, no medical advice, no body-fat or photo judging; admins and technicians never see any of it.
 
@@ -23,7 +23,6 @@ Kept in one file, `backend/apps/homeworkout/catalog.py`, and sent to the app wit
 | Squat | knee | 120 degrees | 150 degrees | 105 degrees | 1.2 s | torso lean and left/right knee balance |
 | Push-up | elbow | 110 degrees | 145 degrees | 95 degrees | 0.9 s | shoulder-hip-ankle body line |
 | Forward lunge | knee | 125 degrees | 150 degrees | 110 degrees | 1.4 s | torso lean |
-| Glute bridge | hip | opens above 160 degrees | returns below 150 degrees | 168 degrees | 1.2 s | knee bend |
 | Bent-over row | elbow | 100 degrees | 140 degrees | 85 degrees | 1.2 s | hip hinge and torso angle |
 | Bird dog | hip | 120 degrees | 150 degrees | 105 degrees | 1.4 s | trunk line and torso position |
 | Overhead press | elbow | opens above 160 degrees | returns below 110 degrees | 168 degrees | 1.2 s | leaning back |
@@ -82,7 +81,7 @@ The report was read as 15 sections. This table maps its topics to the build (sec
 | Session tracking and history | Saved summaries, per-rep table, totals, delete |
 | Trainer connectivity | Assign, notify, completion alert, trainer card, consent-based visibility |
 | Step-by-step workflow (10 steps) | Choose, guide, consent, start, position, live monitor, count, feedback, summary, save or discard |
-| Focused exercise selection | Twelve different movements grouped by body part and muscle purpose |
+| Focused exercise selection | Eleven distinct movements grouped by body part and muscle purpose |
 | Data entities (6) | HomeExercise, HomeWorkoutSession, RepetitionRecord, MovementAnalysis, HomeAssignment, HomeWorkoutSettings |
 | Screens (4) | Dashboard, exercise guide, live monitoring, summary |
 | Limitations, consent, no diagnosis | Camera notice, sharing switch, safety banner on every screen, no medical wording, limits listed above |
@@ -97,14 +96,13 @@ The report was read as 15 sections. This table maps its topics to the build (sec
 - `e2e/theme.spec.js` also scans the new screens for readable contrast in light and dark.
 
 
-## Focused exercise library (12 exercises)
+## Focused exercise library (11 exercises)
 
-The member picks a body-part tab and sees only these 12 selected movements:
+The member picks a body-part tab and sees only these 11 selected movements:
 
 | Body part | Exercises | Purpose |
 |---|---|---|
 | Legs | Squat, Forward Lunge | Two-leg strength and single-leg control |
-| Glutes | Glute Bridge | Hip extension |
 | Chest | Push-up | Horizontal pushing strength |
 | Back | Bent-over Row, Bird Dog | Pulling strength and trunk stability |
 | Shoulders | Overhead Press, Lateral Raise | Overhead strength and side deltoids |
