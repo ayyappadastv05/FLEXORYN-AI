@@ -182,7 +182,7 @@ function poseFor(config, tMs, opts) {
     move(lm, [23, 24], 0, -0.13)
     move(lm, [25, 26, 27, 28], 0, -0.04)
   } else if (slug === 'shoulder-tap') {
-    move(lm, [15], 0.08, -0.10)
+    move(lm, RIGHT, 0.08, -0.05)
   }
 
   // Back and shoulder patterns: hinge rows, seated pulls, face pulls, presses and raises.
@@ -191,41 +191,41 @@ function poseFor(config, tMs, opts) {
   } else if (slug === 'band-seated-row') {
     move(lm, LEGS, 0.05, 0.12)
   } else if (slug === 'face-pull') {
-    move(lm, [13, 14, 15, 16], 0, -0.10)
+    move(lm, UPPER, 0, -0.10)
   } else if (slug === 'band-lat-pulldown' || slug === 'overhead-press' || slug === 'overhead-tricep-extension' || slug === 'arm-raise-overhead' || slug === 'wall-slide') {
-    move(lm, [13, 14, 15, 16], 0, -0.14)
+    move(lm, UPPER, 0, -0.14)
   } else if (slug === 'lateral-raise') {
     move(lm, LEFT, -0.06, 0)
     move(lm, RIGHT, 0.06, 0)
   } else if (slug === 'front-raise') {
-    rotate(lm, [13, 14, 15, 16], -35, [0.5, 0.28])
+    rotate(lm, LEFT, -25, [0.5, 0.55])
+    rotate(lm, RIGHT, 25, [0.5, 0.55])
   } else if (slug === 'arnold-press') {
-    move(lm, [13, 14], 0.08, 0.02)
+    move(lm, LEFT, -0.035, 0.015)
+    move(lm, RIGHT, 0.035, 0.015)
   } else if (slug === 'upright-row') {
-    move(lm, [13, 14, 15, 16], 0, -0.11)
+    move(lm, UPPER, 0, -0.11)
   } else if (slug === 'concentration-curl') {
     move(lm, LEGS, 0, 0.08)
     rotate(lm, UPPER, 12, [0.5, 0.58])
   } else if (slug === 'tricep-dip') {
-    move(lm, [15, 16], -0.08, 0.10)
+    move(lm, UPPER, 0, 0.06)
     move(lm, LEGS, 0.10, -0.03)
   } else if (slug === 'bicycle-crunch') {
     move(lm, side > 0 ? RIGHT : LEFT, 0.07 * side, -0.06)
   } else if (slug === 'leg-raise') {
-    move(lm, [25, 26, 27, 28], 0, -0.10)
+    move(lm, RIGHT, 0.04, -0.10)
   } else if (slug === 'v-up') {
-    move(lm, [11, 12, 13, 14, 15, 16], 0, 0.08)
-    move(lm, [25, 26, 27, 28], 0, -0.12)
+    move(lm, ALL, 0, 0)
   } else if (slug === 'dead-bug') {
-    move(lm, [13, 14, 15, 16], 0, -0.12)
-    move(lm, [25, 26], 0, -0.12)
+    move(lm, RIGHT, 0.045, -0.06)
   } else if (slug === 'side-plank') {
     rotate(lm, ALL, 14)
     move(lm, [12, 14, 16], 0.10, -0.04)
   } else if (slug === 'mountain-climber') {
     move(lm, side > 0 ? RIGHT : LEFT, 0.08 * side, -0.07)
   } else if (slug === 'sit-up' || slug === 'crunch') {
-    rotate(lm, UPPER, slug === 'sit-up' ? -28 : -15, [0.5, 0.55])
+    // The hip angle already drives the sit-up or crunch arc; keep the measured joint untouched.
   }
 
   return lm
