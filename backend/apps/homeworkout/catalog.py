@@ -63,7 +63,7 @@ CATALOG = [
     },
 ]
 
-# ---- Curated home library: 12 distinct movements, selected for different training purposes ----------------------------
+# ---- Curated home library: 11 distinct movements, selected for different training purposes ----------------------------
 PARTS = [('legs', 'Legs'), ('glutes', 'Glutes'), ('chest', 'Chest'), ('back', 'Back'), ('shoulders', 'Shoulders'), ('arms', 'Arms'), ('core', 'Core')]
 
 START_HINTS = {
@@ -114,16 +114,6 @@ def X(slug, name, part, view, difficulty, equip, muscles, pose, joint, steps, tu
 S, F = 'side', 'front'
 B, I = 'beginner', 'intermediate'
 _X = [
-    # Glutes: hip extension, distinct from the knee-dominant leg exercises.
-    X('glute-bridge', 'Glute Bridge', 'glutes', S, B, 'none', ['Glutes', 'Hamstrings'],
-      'lying', 'hip',
-      ['Lie on your back with knees bent and feet flat, about hip-width apart.',
-       'Press through your heels and lift your hips without arching your lower back.',
-       'Pause briefly at the top, then lower slowly.'],
-      (140, 160, 168, 1200),
-      [C('knee', 'gt', 125, 'Bring your feet closer so your knees stay bent.')],
-      direction='up'),
-
     # Back: horizontal pull with a controlled hip hinge.
     X('bent-over-row', 'Bent-over Row', 'back', S, I, 'dumbbell', ['Upper back', 'Lats', 'Biceps'],
       'hinge', 'elbow',
@@ -209,7 +199,7 @@ _X = [
 for _i, _x in enumerate(_X):
     _x['sort_order'] = 10 + _i
 
-# The original three movements remain; the nine additions above complete the 12-exercise library.
+# The original three movements remain; the eight additions above complete the 11-exercise library.
 _PLACE = {
     'squat': ('legs', 'standing', 'knee', ['knee', 'lean']),
     'lunge': ('legs', 'standing', 'knee', ['knee', 'lean']),
@@ -219,7 +209,6 @@ _PURPOSES = {
     'squat': 'Build lower-body strength with a controlled, two-leg squat. Main focus: quadriceps and glutes.',
     'lunge': 'Train each leg separately with a forward step. Main focus: quadriceps, glutes, and balance.',
     'push-up': 'Develop horizontal pushing strength using your bodyweight. Main focus: chest, triceps, and shoulders.',
-    'glute-bridge': 'Train hip extension from the floor. Main focus: glutes and hamstrings.',
     'bent-over-row': 'Build pulling strength while holding a hip hinge. Main focus: upper back, lats, and biceps.',
     'bird-dog': 'Improve trunk stability with an opposite arm-and-leg reach. Main focus: core, lower back, and glutes.',
     'overhead-press': 'Build overhead pushing strength. Main focus: shoulders and triceps.',
