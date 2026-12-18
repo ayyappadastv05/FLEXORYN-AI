@@ -10,16 +10,16 @@ const { chromium, BASE, SHOTS, session, reporter } = require('./lib');
   await p.goto(`${BASE}/client/home-workout`);
   await p.waitForSelector('text=Choose an exercise');
 
-  // ---- every body part has 10 to 15 exercises
-  const parts = ['legs', 'glutes', 'chest', 'back', 'shoulders', 'arms', 'core'];
+  // ---- the compact library has exactly 12 purpose-specific exercises
+  const counts = { legs: 2, glutes: 1, chest: 1, back: 2, shoulders: 2, arms: 2, core: 2 };
   let total = 0;
-  for (const k of parts) {
+  for (const [k, expected] of Object.entries(counts)) {
     await p.click(`[data-testid=part-${k}]`);
     const n = await p.locator('[data-testid=exercise-list] a').count();
     total += n;
-    r.check(n >= 10 && n <= 15, `${k}: ${n} exercises`);
+    r.check(n === expected, `${k}: expected ${expected}, saw ${n}`);
   }
-  r.check(total === 71, `71 exercises in all (${total})`);
+  r.check(total === 12, `12 distinct exercises in all (${total})`);
   await p.click('[data-testid=part-legs]');
   await p.screenshot({ path: `${SHOTS}/home-parts.png`, fullPage: true });
   await p.click('text=No equipment only');
@@ -39,6 +39,7 @@ const { chromium, BASE, SHOTS, session, reporter } = require('./lib');
   const px = await p.evaluate(async () => {
     const { drawSkeleton, readouts } = await import('/src/lib/pose/draw.js');
     const { synthLandmarks } = await import('/src/lib/pose/demo.js');
+    const { makeCounter } = await import('/src/lib/pose/engine.js');
     const cfgSquat = { show: ['knee', 'lean'] };
     const c = document.createElement('canvas'); c.width = 640; c.height = 480;
     const lm = synthLandmarks('knee', 100);
@@ -48,10 +49,20 @@ const { chromium, BASE, SHOTS, session, reporter } = require('./lib');
     const ok = { red: count(red), green: count(green) };
     drawSkeleton(c, lm, { bad: new Set(['lean']), show: readouts(cfgSquat, lm, new Set(['lean'])) });
     const bad = { red: count(red), green: count(green) };
-    return { ok, bad, values: readouts(cfgSquat, lm).map((x) => Math.round(x.value)) };
+    const squatCounter = makeCounter({ joint: 'knee', combine: 'mean', direction: 'down', top: 160, count_below: 120, good_below: 105, min_rep_ms: 1200,
+      checks: [{ id: 'lean_gt', metric: 'lean', op: 'gt', limit: 55 }] });
+    squatCounter.update(0, synthLandmarks('knee', 170, { lean: 75 }));
+    const idleRed = [...squatCounter.badMetrics()];
+    const holdCounter = makeCounter({ mode: 'hold', hold: { metric: 'body_line', min: 165, max: 180 }, hold_ms: 20000,
+      checks: [{ id: 'body_line_lt', metric: 'body_line', op: 'lt', limit: 165 }] });
+    holdCounter.update(0, synthLandmarks('elbow', 100, { lineDev: 40 }));
+    const holdRed = [...holdCounter.badMetrics()];
+    return { ok, bad, idleRed, holdRed, values: readouts(cfgSquat, lm).map((x) => Math.round(x.value)) };
   });
   r.check(px.ok.red === 0 && px.ok.green > 500, `good form is drawn green only (red ${px.ok.red}, green ${px.ok.green})`);
   r.check(px.bad.red > 300 && px.bad.green > 100, `a broken rule turns its lines red while the rest stay green (red ${px.bad.red}, green ${px.bad.green})`);
+  r.check(px.idleRed.includes('lean'), 'a faulty starting position turns red before the first rep');
+  r.check(px.holdRed.includes('body_line'), 'a faulty plank position stays red before a valid hold starts');
   r.check(px.values[0] === 100 && px.values[1] === 10, `the degree numbers match the figure (knee ${px.values[0]}, lean ${px.values[1]})`);
 
   // ---- a complete simulated workout of a standing arm exercise, saved, with the improve section
