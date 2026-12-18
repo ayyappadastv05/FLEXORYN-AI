@@ -22,7 +22,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const start = (data) => { tokens.set({ access: data.access, refresh: data.refresh }); setUser(data.user); return data.user; };
-  const login = useCallback(async (email, password, portal) => start((await api.post('/api/auth/login/', { email, password, ...(portal ? { portal } : {}) })).data), []);
+  const login = useCallback(async (email, password, portal) => start((await api.post('/api/auth/login/', { email, password, ...(portal ? { portal } : {}) })).data), []);\n  const registerPassword = useCallback(async (body) => start((await api.post('/api/auth/register/', body)).data), []);
   // Code sign-in and sign-up (by email). Nothing is signed in until the server accepts the code.
   const otpRequest = useCallback(async (identifier) => (await api.post('/api/auth/otp/request/', { identifier })).data, []);
   const otpVerify = useCallback(async (identifier, code, portal) => start((await api.post('/api/auth/otp/verify/', { identifier, code, ...(portal ? { portal } : {}) })).data), []);
@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
   }, []);
   const refreshUser = useCallback(async () => { const r = await api.get('/api/me/'); setUser(r.data); return r.data; }, []);
 
-  const value = useMemo(() => ({ user, loading, login, otpRequest, otpVerify, registerRequest, registerVerify, demoLogin, logout, refreshUser, role: user?.role }), [user, loading, login, otpRequest, otpVerify, registerRequest, registerVerify, demoLogin, logout, refreshUser]);
+  const value = useMemo(() => ({ user, loading, login, registerPassword, otpRequest, otpVerify, registerRequest, registerVerify, demoLogin, logout, refreshUser, role: user?.role }), [user, loading, login, registerPassword, otpRequest, otpVerify, registerRequest, registerVerify, demoLogin, logout, refreshUser]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
