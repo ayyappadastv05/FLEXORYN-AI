@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from .views import (AuthConfigView, ChangePasswordView, ClientViewSet, DemoLoginView, LoginView, LogoutView, MeView, OtpRegisterRequestView, OtpRegisterView,
+from .views import (AuthConfigView, ChangePasswordView, ClientViewSet, DemoLoginView, GoogleLoginView, LoginView, LogoutView, MeView, OtpRegisterRequestView, OtpRegisterView,
                     OtpRequestView, OtpVerifyView, RefreshView, RegisterView, TrainerViewSet, UserViewSet)
 
 router = DefaultRouter()
@@ -12,6 +12,7 @@ router.register('trainers', TrainerViewSet, basename='trainer')
 urlpatterns = [
     path('auth/register/', RegisterView.as_view()),
     path('auth/login/', LoginView.as_view()),
+    path('auth/google/', GoogleLoginView.as_view()),
     path('auth/config/', AuthConfigView.as_view()),
     path('auth/otp/request/', OtpRequestView.as_view()),
     path('auth/otp/verify/', OtpVerifyView.as_view()),
