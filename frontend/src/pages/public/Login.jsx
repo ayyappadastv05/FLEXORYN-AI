@@ -95,13 +95,11 @@ export default function Login() {
             {error && <p className="rounded-xl border border-bad-500/40 bg-bad-500/10 px-3 py-2 text-sm text-bad-400" role="alert">{error}</p>}
             <Button type="submit" icon={LogIn} loading={busy} disabled={!value.trim() || !password} className="min-h-10 w-full px-3 py-2 text-xs sm:min-h-11 sm:px-5 sm:py-2.5 sm:text-sm">Sign in as {ROLE_LABEL[portal]}</Button>
           </form>
-          {portal === 'client' && (
+          {portal === 'client' && config?.google_client_id && (
             <>
           <div className="my-4 flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.16em] text-ink-400 sm:my-6 sm:gap-3 sm:text-[10px] sm:tracking-[0.22em]"><span className="h-px flex-1 bg-line" /><span className="whitespace-nowrap">Or continue with</span><span className="h-px flex-1 bg-line" /></div>
           <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-2 shadow-inner shadow-black/10 sm:p-3">
-            <div className="flex min-h-10 w-full min-w-0 items-center justify-center overflow-hidden rounded-xl bg-white px-1 py-1 sm:min-h-12 sm:px-2" ref={googleButton} aria-label="Continue with Google">
-              {!config?.google_client_id && <p className="px-2 text-center text-xs text-slate-600">Google sign-in is being configured. You can still use password or demo login.</p>}
-            </div>
+            <div className="flex min-h-10 w-full min-w-0 items-center justify-center overflow-hidden rounded-xl bg-white px-1 py-1 sm:min-h-12 sm:px-2" ref={googleButton} aria-label="Continue with Google" />
           </div>
             </>
           )}
