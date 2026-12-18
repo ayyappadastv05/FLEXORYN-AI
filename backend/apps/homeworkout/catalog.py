@@ -64,7 +64,7 @@ CATALOG = [
 ]
 
 # ---- Curated home library: 11 distinct movements, selected for different training purposes ----------------------------
-PARTS = [('legs', 'Legs'), ('glutes', 'Glutes'), ('chest', 'Chest'), ('back', 'Back'), ('shoulders', 'Shoulders'), ('arms', 'Arms'), ('core', 'Core')]
+PARTS = [('legs', 'Legs'), ('chest', 'Chest'), ('back', 'Back'), ('shoulders', 'Shoulders'), ('arms', 'Arms'), ('core', 'Core')]
 
 START_HINTS = {
     'standing': 'Stand tall with your whole body in view of the phone.',
