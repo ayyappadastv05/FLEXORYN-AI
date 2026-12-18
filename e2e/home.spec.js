@@ -20,7 +20,7 @@ const apiGet = (page, path) => page.evaluate(async (p) => {
   await p.waitForSelector('text=Flexoryn Home', { timeout: 10000 });
   await p.waitForSelector('text=Choose an exercise');
   r.check(await p.locator('text=Train safely').count() > 0, 'safety notice (stop if pain, not medical advice) is on the dashboard');
-  r.check(await p.locator('[role=tab]').count() === 7, 'seven body-part tabs');
+  r.check(await p.locator('[role=tab]').count() === 6, 'six body-part tabs');
   r.check(await p.locator('a:has-text("View guide and start")').count() === 11, 'the Legs tab lists its 11 exercises, squat and lunge among them');
   r.check(await p.locator('text=From your trainer').count() > 0 && await p.locator('text=/3 sets of 8/').count() > 0, 'trainer assignment is shown');
   const before = (await apiGet(p, '/api/home-workout/sessions/')).length;
