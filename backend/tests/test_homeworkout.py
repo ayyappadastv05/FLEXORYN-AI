@@ -260,7 +260,7 @@ def test_no_video_or_image_fields_exist_anywhere_in_the_data_model():
             assert f.get_internal_type() not in ('ImageField', 'FileField', 'BinaryField'), (m.__name__, f.name)
 
 
-# ---- focused 12-exercise library, red/green rules, hold mode, improve list -------------------------------------
+# ---- focused 11-exercise library, red/green rules, hold mode, improve list -------------------------------------
 from collections import Counter
 
 from apps.homeworkout.catalog import CATALOG, PARTS
@@ -269,12 +269,12 @@ ALL = [e['slug'] for e in CATALOG]
 METRICS = {'lean', 'balance', 'body_line', 'knee', 'hip', 'elbow', 'shoulder', 'elbow_balance', 'shoulder_tilt', 'hip_tilt'}
 
 
-def test_home_library_has_exactly_12_distinct_exercises():
+def test_home_library_has_exactly_11_distinct_exercises():
     counts = Counter(e['body_part'] for e in CATALOG)
-    assert counts == {'legs': 2, 'glutes': 1, 'chest': 1, 'back': 2, 'shoulders': 2, 'arms': 2, 'core': 2}
-    assert len(CATALOG) == 12
-    assert len(set(ALL)) == 12
-    assert len({e['description'] for e in CATALOG}) == 12
+    assert counts == {'legs': 2, 'chest': 1, 'back': 2, 'shoulders': 2, 'arms': 2, 'core': 2}
+    assert len(CATALOG) == 11
+    assert len(set(ALL)) == 11
+    assert len({e['description'] for e in CATALOG}) == 11
     assert all(e['muscles'] and len(e['instructions']) >= 3 for e in CATALOG)
 
 
@@ -285,7 +285,7 @@ def test_catalog_sync_retires_removed_exercises_without_deleting_history(as_clie
     sync_catalog()
     retired.refresh_from_db()
     assert retired.is_active is False
-    assert HomeExercise.objects.filter(is_active=True).count() == 12
+    assert HomeExercise.objects.filter(is_active=True).count() == 11
     assert HomeExercise.objects.filter(pk=retired.pk).exists()
 
 
