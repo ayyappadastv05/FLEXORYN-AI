@@ -5,7 +5,7 @@ import { Dumbbell, LogIn, UserCog, Users, Wrench } from 'lucide-react';
 import { ROLES, ROLE_LABEL, homeFor, useAuth } from '../../auth/AuthContext.jsx';
 import useAuthConfig from '../../auth/useAuthConfig.js';
 import { errMsg, fieldErrors } from '../../api/client.js';
-import { Button, Field, Input, Note, cx } from '../../components/ui.jsx';
+import { Button, Field, Input, cx } from '../../components/ui.jsx';
 import { Logo } from '../../layout/AppShell.jsx';
 import ThemeToggle from '../../theme/ThemeToggle.jsx';
 
@@ -52,11 +52,19 @@ export default function Login() {
           <p className="mt-2 text-center text-[11px] text-ink-400">Google sign-in will be enabled after secure OAuth configuration.</p>
           <p className="mt-4 text-center text-sm text-ink-400">New here? <Link to="/register" className="font-semibold text-lime-300 hover:text-ink-100">Create a client account</Link></p>
         </div>
-        {config?.demo_mode && <div className="mt-5" data-testid="demo-panel"><Note tone="blue" title="Demo accounts – try the application">
-          <p className="mb-2 text-xs">Use one-tap demo login to explore the preloaded sample data. No email or OTP is required.</p>
-          <div className="grid gap-2">{(config.demo_accounts || []).map((a) => <div key={a.role} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-navy-800/50 px-3 py-2"><div className="min-w-0 text-xs"><b className="text-ink-100">{ROLE_LABEL[a.role]}</b> <span className="text-ink-400">{a.name}</span><div className="truncate font-mono text-[11px] text-ink-400">{a.email}</div></div><Button size="sm" variant="secondary" disabled={busy} data-demo={a.role} onClick={() => demo(a.role)}>Demo login</Button></div>)}
-          {!config.demo_accounts?.length && <p className="text-xs text-ink-300">Demo mode is enabled, but no demo accounts were found in the database. The server demo seed data must be loaded.</p>}</div>
-        </Note></div>}
+        {config?.demo_mode && (() => {
+          const account = (config.demo_accounts || []).find((a) => a.role === portal);
+          const I = ICON[portal];
+          return <div className="mt-5 rounded-2xl border border-brand-500/30 bg-navy-900/90 p-5 shadow-lg" data-testid="demo-panel">
+            <div className="mb-3 flex items-center gap-2"><span className="rounded-lg bg-brand-500/15 p-2 text-brand-400"><I className="h-5 w-5" /></span><div><h2 className="text-sm font-bold text-ink-100">{ROLE_LABEL[portal]} Demo Account</h2><p className="text-xs text-ink-400">Try the {ROLE_LABEL[portal].toLowerCase()} portal with sample data.</p></div></div>
+            {account ? <div className="rounded-xl bg-navy-800/70 p-3">
+              <p className="truncate text-sm font-semibold text-ink-100">{account.name}</p>
+              <p className="mt-1 truncate font-mono text-xs text-ink-300">{account.email}</p>
+              <Button size="md" variant="secondary" disabled={busy} data-demo={portal} onClick={() => demo(portal)} className="mt-3 w-full">Login as Demo {ROLE_LABEL[portal]}</Button>
+            </div> : <p className="rounded-xl bg-navy-800/70 p-3 text-xs text-ink-300">{config.demo_accounts?.length ? `No active ${ROLE_LABEL[portal].toLowerCase()} demo account is configured.` : 'Demo accounts are not loaded on the server yet. Load the demo seed data to enable this login.'}</p>}
+            <p className="mt-3 text-center text-[11px] text-ink-400">Switch Client / Trainer / Maintenance / Admin above to see that role's demo account.</p>
+          </div>;
+        })()}
         <ServerSettings />
         <p className="mt-6 text-center text-sm"><Link to="/" className="text-ink-400 hover:text-ink-100">Back to home</Link></p>
       </div>
