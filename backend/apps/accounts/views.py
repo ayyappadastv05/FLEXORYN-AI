@@ -200,6 +200,52 @@ class OtpRegisterView(_AnonAuthView):
         return Response({'user': UserSerializer(user).data, **_tokens_for(user)}, status=status.HTTP_201_CREATED)
 
 
+class GoogleLoginView(_AnonAuthView):
+    """Verify a Google Identity Services ID token and issue the same JWTs as password login."""
+    throttle_scope = 'login'
+
+    def post(self, request):
+        import requests
+        credential = request.data.get('credential', '')
+        client_id = getattr(settings, 'GOOGLE_CLIENT_ID', '')
+        if not client_id:
+            return Response({'detail': 'Google sign-in is not configured yet. Add GOOGLE_CLIENT_ID in Render.'},
+                            status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        if not credential:
+            raise ValidationError({'credential': 'Google credential is required.'})
+        try:
+            response = requests.get('https://oauth2.googleapis.com/tokeninfo',
+                                    params={'id_token': credential}, timeout=8)
+            response.raise_for_status()
+            claims = response.json()
+        except (requests.RequestException, ValueError):
+            raise AuthenticationFailed('Google could not verify this sign-in. Please try again.')
+        if claims.get('aud') != client_id or claims.get('email_verified') not in (True, 'true'):
+            raise AuthenticationFailed('Google account verification failed.')
+        email = (claims.get('email') or '').strip().lower()
+        name = (claims.get('name') or claims.get('given_name') or email.split('@')[0]).strip()
+        if not email:
+            raise AuthenticationFailed('Google did not provide a verified email address.')
+        user = User.objects.filter(email__iexact=email).first()
+        if user is None:
+            if not settings.ALLOW_PASSWORD_REGISTER:
+                raise PermissionDenied('No Flexoryn account exists for this Google email. Please register first.')
+            from django.db import transaction
+            with transaction.atomic():
+                user = User(email=email, full_name=name[:150], role=Role.CLIENT, email_verified=True)
+                user.set_unusable_password()
+                user.save()
+                ClientProfile.objects.create(user=user)
+        elif not user.email_verified:
+            user.email_verified = True
+            user.save(update_fields=['email_verified'])
+        if not user.is_active:
+            raise PermissionDenied('This account is suspended. Please contact the gym administrator.')
+        update_last_login(None, user)
+        audit(user, 'auth.google_login', user, request)
+        return Response({'user': UserSerializer(user).data, **_tokens_for(user)})
+
+
 class DemoLoginView(_AnonAuthView):
     """One-click sign-in as a demo account. It exists only while DEMO_MODE is on and answers 404 otherwise."""
     throttle_scope = 'login'
