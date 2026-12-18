@@ -29,6 +29,7 @@ export function AuthProvider({ children }) {
   const otpVerify = useCallback(async (identifier, code, portal) => start((await api.post('/api/auth/otp/verify/', { identifier, code, ...(portal ? { portal } : {}) })).data), []);
   const registerRequest = useCallback(async (body) => (await api.post('/api/auth/otp/register/request/', body)).data, []);
   const registerVerify = useCallback(async (body) => start((await api.post('/api/auth/otp/register/', body)).data), []);
+  const googleLogin = useCallback(async (credential) => start((await api.post('/api/auth/google/', { credential })).data), []);
   const demoLogin = useCallback(async (role) => start((await api.post('/api/auth/demo-login/', { role })).data), []);
   const logout = useCallback(async () => {
     const t = tokens.get();
@@ -37,7 +38,7 @@ export function AuthProvider({ children }) {
   }, []);
   const refreshUser = useCallback(async () => { const r = await api.get('/api/me/'); setUser(r.data); return r.data; }, []);
 
-  const value = useMemo(() => ({ user, loading, login, registerPassword, otpRequest, otpVerify, registerRequest, registerVerify, demoLogin, logout, refreshUser, role: user?.role }), [user, loading, login, registerPassword, otpRequest, otpVerify, registerRequest, registerVerify, demoLogin, logout, refreshUser]);
+  const value = useMemo(() => ({ user, loading, login, registerPassword, otpRequest, otpVerify, registerRequest, registerVerify, googleLogin, demoLogin, logout, refreshUser, role: user?.role }), [user, loading, login, registerPassword, otpRequest, otpVerify, registerRequest, registerVerify, googleLogin, demoLogin, logout, refreshUser]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
