@@ -181,7 +181,7 @@ function Session({ exercise, assignment, mode, facing, previous }) {
   const tone = { red: 'border-bad-500/50 bg-bad-500/10', orange: 'border-warn-500/50 bg-warn-500/10', green: 'border-ok-500/40 bg-ok-500/10' }[status.tone];
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="relative mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-navy-600/60 bg-black" style={{ aspectRatio: sq ? '1 / 1' : '4 / 3' }}>
+      <div className="relative mx-auto w-full max-w-2xl aspect-[3/4] lg:aspect-video overflow-hidden rounded-2xl border border-navy-600/60 bg-black">
         <div className="absolute inset-0">
           {mode === 'camera' && <video ref={video} className={`h-full w-full object-cover ${facing === 'user' ? '-scale-x-100' : ''}`} playsInline muted />}
           <canvas ref={canvas} width={sq ? 480 : 640} height={sq ? 480 : 480} className="absolute inset-0 h-full w-full" />
