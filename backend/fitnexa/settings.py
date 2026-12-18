@@ -278,3 +278,7 @@ ALLOW_PASSWORD_REGISTER = env_bool('ALLOW_PASSWORD_REGISTER', False)
 LOGGING = {'version': 1, 'disable_existing_loggers': False,
            'handlers': {'console': {'class': 'logging.StreamHandler'}},
            'root': {'handlers': ['console'], 'level': env('LOG_LEVEL', 'INFO')}}
+
+
+# Google Identity Services OAuth client ID (public identifier, not a secret).
+GOOGLE_CLIENT_ID = env('GOOGLE_CLIENT_ID')
