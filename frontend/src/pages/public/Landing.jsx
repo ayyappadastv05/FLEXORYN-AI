@@ -116,7 +116,7 @@ function Hero({ user }) {
         <div className="relative grid items-center gap-2 px-6 pb-8 pt-10 sm:px-10 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:px-14 lg:pb-6 lg:pt-14">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-brand-500/40 bg-brand-500/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-300"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-400" />Smart gym app</p>
-            <h1 className="h-display mt-5 whitespace-nowrap text-[clamp(1.75rem,8.6vw,3.5rem)] leading-[1] text-white sm:text-6xl xl:text-7xl">Train smart.<br /><span className="text-brand-400">Get</span> stronger.</h1>
+            <h1 className="h-display mt-5 whitespace-nowrap text-[length:calc((100vw-5rem)/8)] leading-[1] text-white sm:text-6xl xl:text-7xl">Train smart.<br /><span className="text-brand-400">Get</span> stronger.</h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-[#d4d4d4]">Workout plans, progress tracking and your trainer, all in one app.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link to={user ? homeFor(user.role) : '/register'} className="btn bg-brand-500 pr-2 text-black hover:bg-brand-400">{user ? 'OPEN MY DASHBOARD' : 'GET STARTED NOW'}<span className="arrow-dot"><ArrowRight className="h-4 w-4" /></span></Link>
