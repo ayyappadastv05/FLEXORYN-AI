@@ -215,7 +215,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <footer className="mx-auto mt-20 max-w-7xl border-t border-navy-600/60 px-4 py-8 text-center text-xs text-ink-500 lg:px-8">Flexoryn AI - smart fitness management with QR-based equipment maintenance. AI output is advisory and never replaces a trainer, technician or doctor.</footer>
+      <footer className="mx-auto mt-20 max-w-7xl border-t border-navy-600/60 px-4 py-8 text-center text-xs text-ink-500 lg:px-8">Flexoryn AI - smart fitness management with QR-based equipment maintenance. AI output is advisory and never replaces a trainer, technician or doctor.<span className="mt-3 block font-semibold text-lime-400">Created by Ayyappadas TV</span></footer>
     </div>
   );
 }

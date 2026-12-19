@@ -77,6 +77,7 @@ export default function AppShell({ nav, children }) {
           <div className="flex items-center gap-2"><ThemeToggle /><NotificationBell /></div>
         </header>
         <main className="mx-auto w-full max-w-7xl animate-fadeIn px-4 py-6 lg:px-8 lg:py-8">{children}</main>
+        <p className="px-4 pb-6 text-center text-xs font-semibold text-ink-500">Created by Ayyappadas TV</p>
       </div>
     </div>
   );

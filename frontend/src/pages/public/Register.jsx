@@ -42,6 +42,7 @@ export default function Register() {
             <div className="sm:col-span-2"><Button type="submit" icon={UserPlus} loading={busy} disabled={!f.full_name.trim() || !f.email.trim() || !f.password} className="w-full">Create account</Button></div>
           </form>
           <p className="mt-4 text-center text-sm text-ink-400">Already registered? <Link to="/login" className="font-semibold text-lime-300 hover:text-ink-100">Sign in</Link></p>
+          <p className="mt-3 text-center text-xs font-semibold text-lime-400">Created by Ayyappadas TV</p>
         </div>
       </div>
     </div>

@@ -119,6 +119,7 @@ export default function Login() {
         })()}
         <ServerSettings />
         <p className="mt-6 text-center text-sm"><Link to="/" className="text-ink-400 hover:text-ink-100">Back to home</Link></p>
+        <p className="mt-4 text-center text-xs font-semibold text-lime-400">Created by Ayyappadas TV</p>
       </div>
     </div>
   );
