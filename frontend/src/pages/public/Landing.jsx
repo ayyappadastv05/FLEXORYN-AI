@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Dumbbell, Flame, Menu, MessageCircle, TrendingUp, UserCog, Users, Wrench, X } from 'lucide-react';
 import { Logo } from '../../layout/AppShell.jsx';
@@ -6,6 +6,7 @@ import ThemeToggle from '../../theme/ThemeToggle.jsx';
 import { useAuth, homeFor } from '../../auth/AuthContext.jsx';
 import { useFetch } from '../../hooks/useApi.js';
 import { inr } from '../../lib/format.js';
+import HeroAthletes from './HeroAthletes.jsx';
 
 const NAV = [['Home', '#home'], ['Programs', '#programs'], ['Trainers', '#trainers'], ['Pricing', '#pricing']];
 
@@ -47,32 +48,55 @@ function Chip({ icon: Icon, label, value, className = '' }) {
   );
 }
 
-/** The athletes. A real transparent cut-out at /public/hero-people.png replaces the drawing as soon as it exists (docs/HOME_PAGE_IMAGES.md). */
+/** The hero figure: the interactive 3D Flexoryn athlete (public/models/flexoryn-hero.glb). The viewer library loads lazily so it never delays the first paint,
+ *  and if the model or WebGL is unavailable the original drawing is shown instead, so the hero is never empty. */
 function People() {
+  const [state, setState] = useState('loading'); // loading | ready | failed
+  const viewer = useRef(null);
+
   useEffect(() => {
-    if (document.querySelector('script[data-flexoryn-model-viewer]')) return;
-    const script = document.createElement('script');
-    script.type = 'module';
-    script.src = 'https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js';
-    script.dataset.flexorynModelViewer = 'true';
-    document.head.appendChild(script);
+    let alive = true;
+    import('@google/model-viewer').catch(() => alive && setState('failed'));
+    return () => { alive = false; };
   }, []);
+
+  useEffect(() => {
+    const el = viewer.current;
+    if (!el) return undefined;
+    const ok = () => setState('ready');
+    const bad = () => setState('failed');
+    el.addEventListener('load', ok);
+    el.addEventListener('error', bad);
+    return () => { el.removeEventListener('load', ok); el.removeEventListener('error', bad); };
+  }, [state === 'failed']);
 
   return (
     <div className="relative mx-auto flex aspect-square w-full max-w-[520px] items-center justify-center lg:max-w-none">
-      <model-viewer
-        src="https://drive.google.com/uc?export=download&id=1lFod8IXJ30WB5XRCtVt_vfQKrIh3-JmG"
-        alt="Interactive 3D Flexoryn fitness character"
-        camera-controls
-        auto-rotate
-        rotation-per-second="18deg"
-        shadow-intensity="1"
-        exposure="1"
-        environment-image="neutral"
-        interaction-prompt="auto"
-        style={{ width: '100%', height: '100%', minHeight: '320px', backgroundColor: 'transparent' }}
-        className="h-full w-full"
-      />
+      {state === 'failed' ? (
+        <HeroAthletes className="h-full w-full" />
+      ) : (
+        <model-viewer
+          ref={viewer}
+          src="/models/flexoryn-hero.glb"
+          alt="Interactive 3D model of the Flexoryn gym athlete. Drag to turn it."
+          camera-controls
+          disable-zoom
+          auto-rotate
+          auto-rotate-delay="1500"
+          rotation-per-second="20deg"
+          camera-orbit="0deg 82deg 90%"
+          min-camera-orbit="auto 60deg 90%"
+          max-camera-orbit="auto 100deg 90%"
+          shadow-intensity="0"
+          exposure="1"
+          interaction-prompt="none"
+          loading="eager"
+          reveal="auto"
+          style={{ width: '100%', height: '100%', minHeight: '320px', backgroundColor: 'transparent', '--poster-color': 'transparent', touchAction: 'pan-y' }}
+          className="h-full w-full"
+        />
+      )}
+      {state === 'loading' && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] font-bold uppercase tracking-[0.25em] text-brand-300/70">Loading 3D…</span>}
       <Chip icon={Dumbbell} label="Today" value="Chest and triceps" className="absolute left-0 top-0 hidden sm:flex" />
       <Chip icon={Flame} label="Streak" value="12 days" className="absolute right-0 top-[3%] hidden lg:flex" />
     </div>
