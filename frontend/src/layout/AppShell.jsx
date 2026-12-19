@@ -8,26 +8,21 @@ import ThemeToggle from '../theme/ThemeToggle.jsx';
 import { cx } from '../components/ui.jsx';
 import { useFetch } from '../hooks/useApi.js';
 
-/** The Flexoryn AI mark: a speed-italic "F" (strength) with a four-point spark (the AI). Same artwork as /favicon.svg and the app icons. */
+/** Shared Flexoryn AI athlete mark used across all portal and public headers. */
 export function LogoMark({ className }) {
-  return (
-    <svg viewBox="0 0 64 64" className={className} role="img" aria-label="Flexoryn AI">
-      <rect width="64" height="64" fill="#c3f400" />
-      <g fill="#0a0a0a"><path d="M9.51 51.00 L17.49 13.00 L47.49 13.00 L45.49 22.50 L26.00 22.50 L24.73 28.50 L38.23 28.50 L36.34 37.50 L22.84 37.50 L20.01 51.00Z"/><path d="M47.00 32.00 L48.24 38.76 L55.00 40.00 L48.24 41.24 L47.00 48.00 L45.76 41.24 L39.00 40.00 L45.76 38.76Z"/></g>
-    </svg>
-  );
+  return <img src="/brand-mark.svg" className={className} alt="Flexoryn AI athlete logo" />;
 }
 
 export function Logo({ className }) {
   return (
-    <Link to="/" className={cx('flex items-center gap-2.5', className)}>
-      <LogoMark className="h-9 w-9 rounded-[10px] shadow-glow" />
-      <span className="h-display text-xl tracking-wider text-ink-100">FLEXORYN <span className="text-lime-400">AI</span></span>
+    <Link to="/" className={cx('flex items-center gap-2.5', className)} aria-label="Flexoryn AI home">
+      <LogoMark className="h-11 w-11 rounded-xl bg-[#050505] p-0.5 shadow-[0_0_18px_rgba(198,255,0,.18)]" />
+      <span className="h-display text-xl font-extrabold tracking-wider text-white">FLEXORYN <span className="text-[#C6FF00]">AI</span></span>
     </Link>
   );
 }
 
-/** Sidebar + top bar used by every portal. `nav` is [{to, label, icon, end?, group?}]. */
+/** Sidebar + top bar used by every portal. */
 export default function AppShell({ nav, children }) {
   const { user, role, logout } = useAuth();
   const [open, setOpen] = useState(false);
@@ -62,7 +57,7 @@ export default function AppShell({ nav, children }) {
   return (
     <div className="min-h-screen lg:flex">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-navy-600/60 bg-navy-850/95 lg:flex">
-        <div className="px-5 pt-5"><Logo /><p className="mt-1 pl-[46px] text-[11px] font-semibold uppercase tracking-wider text-ink-500">{ROLE_LABEL[role]} portal</p></div>
+        <div className="px-5 pt-5"><Logo /><p className="mt-1 pl-[52px] text-[11px] font-semibold uppercase tracking-wider text-ink-500">{ROLE_LABEL[role]} portal</p></div>
         {items}{foot}
       </aside>
 
@@ -76,7 +71,7 @@ export default function AppShell({ nav, children }) {
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-navy-600/60 bg-navy-900/85 px-4 py-3 backdrop-blur lg:px-8">
           <div className="flex items-center gap-3">
             <button onClick={() => setOpen(true)} className="rounded-xl p-2 text-ink-300 hover:bg-navy-700 lg:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-            <span className="h-display text-sm font-semibold text-ink-300 lg:hidden">FLEXORYN AI</span>
+            <span className="h-display text-sm font-semibold text-white lg:hidden">FLEXORYN <span className="text-[#C6FF00]">AI</span></span>
             <span className="hidden text-sm text-ink-400 lg:block">Welcome back, <span className="font-semibold text-ink-100">{user?.full_name?.split(' ')[0]}</span></span>
           </div>
           <div className="flex items-center gap-2"><ThemeToggle /><NotificationBell /></div>
