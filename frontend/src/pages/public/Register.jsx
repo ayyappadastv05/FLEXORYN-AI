@@ -29,7 +29,7 @@ export default function Register() {
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <div className="fixed right-4 top-4 z-20"><ThemeToggle /></div>
       <div className="w-full max-w-lg">
-        <div className="mb-8 text-center"><Logo className="justify-center" /><h1 className="h-display mt-6 text-3xl font-bold text-ink-100">Create your client account</h1><p className="mt-1 text-sm text-ink-400">Create an account with your email and password. No OTP or email verification is required.</p></div>
+        <div className="mb-8 text-center"><Logo className="justify-center" /><h1 className="h-display mt-6 text-3xl font-bold text-ink-100">Create your member account</h1><p className="mt-1 text-sm text-ink-400">Create an account with your email and password. No OTP or email verification is required.</p></div>
         <div className="card p-6">
           <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
             <Field label="Full name" required error={err.full_name} className="sm:col-span-2">{(id) => <Input id={id} value={f.full_name} onChange={set('full_name')} autoComplete="name" />}</Field>
