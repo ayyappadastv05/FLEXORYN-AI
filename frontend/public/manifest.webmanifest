@@ -9,7 +9,7 @@
   "background_color": "#050505",
   "theme_color": "#050505",
   "icons": [
-    { "src": "/flexoryn-athletes.webp?v=5", "sizes": "192x192", "type": "image/webp", "purpose": "any maskable" }
+    { "src": "/flexoryn-athletes.webp?v=6", "sizes": "192x192", "type": "image/webp", "purpose": "any maskable" }
   ],
   "shortcuts": [
     { "name": "Check in", "url": "/client/attendance", "description": "Scan the entrance QR code" },

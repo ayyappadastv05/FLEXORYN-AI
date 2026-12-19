@@ -18,7 +18,7 @@ function BrandSplash({ children }) {
   return <>
     {children}
     {visible && <div className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-[#050505] px-8 text-center" aria-label="Flexoryn AI loading">
-      <img src="/flexoryn-athletes.webp" alt="Flexoryn AI athlete logo" className="mb-7 h-64 w-64 max-w-[78vw] object-contain drop-shadow-[0_0_28px_rgba(198,255,0,.3)]" />
+      <img src="/flexoryn-athletes-round.webp" alt="Flexoryn AI athlete logo" className="mb-7 h-64 w-64 max-w-[78vw] rounded-full object-contain drop-shadow-[0_0_28px_rgba(198,255,0,.3)]" />
       <div className="text-4xl font-black italic tracking-tight text-white">FLEXORYN <span className="text-[#C6FF00]">AI</span></div>
       <div className="mt-3 text-[10px] font-bold tracking-[.35em] text-[#C6FF00]">TRAIN • TRACK • TRANSFORM</div>
       <div className="mt-12 h-1 w-36 overflow-hidden rounded-full bg-white/10"><div className="h-full w-1/2 animate-pulse rounded-full bg-[#C6FF00]" /></div>

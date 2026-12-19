@@ -5,7 +5,7 @@
         android:usesCleartextTraffic="true"
         android:icon="@drawable/flexoryn_athletes"
         android:label="@string/app_name"
-        android:roundIcon="@drawable/flexoryn_athletes"
+        android:roundIcon="@drawable/flexoryn_athletes_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
         <activity
