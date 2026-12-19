@@ -3,7 +3,7 @@ import { api, tokens } from '../api/client.js';
 
 const AuthContext = createContext(null);
 export const ROLES = ['client', 'trainer', 'maintenance', 'admin'];
-export const ROLE_LABEL = { client: 'Client', trainer: 'Trainer', maintenance: 'Maintenance', admin: 'Admin' };
+export const ROLE_LABEL = { client: 'Member', trainer: 'Trainer', maintenance: 'Maintenance', admin: 'Admin' };
 export const homeFor = (role) => `/${role}`;
 
 export function AuthProvider({ children }) {
