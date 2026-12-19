@@ -5,10 +5,9 @@ import { Logo } from '../../layout/AppShell.jsx';
 import ThemeToggle from '../../theme/ThemeToggle.jsx';
 import { useAuth, homeFor } from '../../auth/AuthContext.jsx';
 import { useFetch } from '../../hooks/useApi.js';
-import { inr } from '../../lib/format.js';
 import HeroAthletes from './HeroAthletes.jsx';
 
-const NAV = [['Home', '#home'], ['Programs', '#programs'], ['Trainers', '#trainers'], ['Pricing', '#pricing']];
+const NAV = [['Home', '#home'], ['Programs', '#programs'], ['Trainers', '#trainers']];
 
 const ROLES = [
   { role: 'client', title: 'Members', icon: Dumbbell, text: 'Membership, workout plans, progress photos, nutrition and live machine status.', benefits: ['Plans built around your goal and limits', 'Know which machines are free before you walk over', 'Renew and pay online, with receipts'] },
@@ -120,7 +119,6 @@ function Hero({ user }) {
             <p className="mt-5 max-w-lg text-base leading-relaxed text-[#d4d4d4]">Workout plans, progress tracking and your trainer, all in one app.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link to={user ? homeFor(user.role) : '/register'} className="btn bg-brand-500 pr-2 text-black hover:bg-brand-400">{user ? 'OPEN MY DASHBOARD' : 'GET STARTED NOW'}<span className="arrow-dot"><ArrowRight className="h-4 w-4" /></span></Link>
-              <a href="#pricing" className="btn border border-white/20 bg-white/5 text-white hover:border-brand-500/70">VIEW PRICING</a>
             </div>
           </div>
           <People />
@@ -130,29 +128,6 @@ function Hero({ user }) {
   );
 }
 
-function Pricing() {
-  const q = useFetch('/api/public/plans/');
-  const plans = q.data || [];
-  if (!plans.length) return null;
-  return (
-    <section id="pricing" className="mx-auto mt-28 max-w-7xl scroll-mt-6 px-4 lg:px-8">
-      <p className="text-center text-xs font-bold uppercase tracking-[0.3em] text-lime-400">Pricing</p>
-      <h2 className="h-display mt-2 text-center text-4xl text-ink-100 sm:text-5xl">Pick the plan that fits your pace</h2>
-      <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-        {plans.map((p) => (
-          <div key={p.id} className={`card flex flex-col p-6 ${p.is_featured ? 'border-brand-500/80 shadow-glow' : ''}`}>
-            {p.is_featured && <span className="mb-3 w-fit rounded-full bg-brand-500 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-black">Most popular</span>}
-            <h3 className="h-display text-2xl text-ink-100">{p.name}</h3>
-            <p className="mt-3"><span className="h-display text-4xl text-lime-400">{inr(p.price)}</span><span className="ml-1 text-sm text-ink-400">/ {p.duration_days} days</span></p>
-            {p.description && <p className="mt-2 text-sm text-ink-400">{p.description}</p>}
-            <ul className="mt-4 flex-1 space-y-2 text-sm text-ink-200">{(p.features || []).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-lime-400" />{f}</li>)}</ul>
-            <Link to="/register" className="btn mt-6 bg-brand-500 pr-2 text-black hover:bg-brand-400">JOIN NOW<span className="arrow-dot"><ArrowRight className="h-4 w-4" /></span></Link>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 export default function Landing() {
   const { user } = useAuth();
@@ -221,8 +196,6 @@ export default function Landing() {
           </ul>
         </div>
       </section>
-
-      <Pricing />
 
       <section id="contact" className="mx-auto mt-28 max-w-7xl scroll-mt-6 px-4 lg:px-8">
         <div className="lime-frame relative overflow-hidden bg-black">
