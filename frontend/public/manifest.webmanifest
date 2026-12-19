@@ -9,7 +9,7 @@
   "background_color": "#050505",
   "theme_color": "#050505",
   "icons": [
-    { "src": "/brand-icon.svg?v=3", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "/brand-icon.svg?v=4", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ],
   "shortcuts": [
     { "name": "Check in", "url": "/client/attendance", "description": "Scan the entrance QR code" },
