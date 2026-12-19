@@ -118,7 +118,8 @@ function Hero({ user }) {
             <h1 className="h-display mt-5 whitespace-nowrap text-[length:calc((100vw-5rem)/8)] leading-[1] text-white sm:text-6xl xl:text-7xl">Train smart.<br /><span className="text-brand-400">Get</span> stronger.</h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-[#d4d4d4]">Workout plans, progress tracking and your trainer, all in one app.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link to={user ? homeFor(user.role) : '/login?portal=client'} className="btn bg-brand-500 pr-2 text-black hover:bg-brand-400">{user ? 'OPEN MY DASHBOARD' : 'LOGIN AS A MEMBER'}<span className="arrow-dot"><ArrowRight className="h-4 w-4" /></span></Link>
+              <Link to={user ? homeFor(user.role) : '/register'} className="btn bg-brand-500 pr-2 text-black hover:bg-brand-400">{user ? 'OPEN MY DASHBOARD' : 'GET STARTED NOW'}<span className="arrow-dot"><ArrowRight className="h-4 w-4" /></span></Link>
+              {!user && <Link to="/login?portal=client" className="btn border border-white/25 bg-white/5 text-white hover:border-brand-500/70 hover:text-brand-300">LOGIN AS A MEMBER</Link>}
             </div>
           </div>
           <People />
