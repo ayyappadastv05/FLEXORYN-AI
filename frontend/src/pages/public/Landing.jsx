@@ -1,9 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Dumbbell, Flame, Menu, MessageCircle, TrendingUp, UserCog, Users, Wrench, X } from 'lucide-react';
 import { Logo } from '../../layout/AppShell.jsx';
 import ThemeToggle from '../../theme/ThemeToggle.jsx';
-import HeroAthletes from './HeroAthletes.jsx';
 import { useAuth, homeFor } from '../../auth/AuthContext.jsx';
 import { useFetch } from '../../hooks/useApi.js';
 import { inr } from '../../lib/format.js';
@@ -50,26 +49,32 @@ function Chip({ icon: Icon, label, value, className = '' }) {
 
 /** The athletes. A real transparent cut-out at /public/hero-people.png replaces the drawing as soon as it exists (docs/HOME_PAGE_IMAGES.md). */
 function People() {
-  const [photo, setPhoto] = useState('loading');   // transparent cut-out /hero-people.png
-  const [wide, setWide] = useState('loading');     // ordinary photo /hero-photo.jpg (easiest: no background removal needed)
-  const probe = wide === 'none' ? null : <img src="/hero-photo.jpg" alt={wide === 'ok' ? 'Members training at the gym' : ''} onLoad={() => setWide('ok')} onError={() => setWide('none')} className={wide === 'ok' ? 'h-full w-full object-cover' : 'hidden'} />;
-  if (wide === 'ok') {
-    return (
-      <div className="relative mx-auto aspect-[4/5] w-full max-w-[520px] overflow-hidden rounded-[2rem] border border-brand-500/30 shadow-[0_30px_60px_-25px_rgba(195,244,0,0.35)]">
-        {probe}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-        <Chip icon={Flame} label="Streak" value="12 days" className="bottom-4 left-4 flex" />
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (document.querySelector('script[data-flexoryn-model-viewer]')) return;
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = 'https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js';
+    script.dataset.flexorynModelViewer = 'true';
+    document.head.appendChild(script);
+  }, []);
+
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[520px] lg:max-w-none">
-      {probe}
-      <div className={photo === 'ok' ? 'hidden' : 'contents'}><HeroAthletes className="absolute inset-x-0 bottom-0 h-[88%] w-full drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)]" /></div>
-      <img src="/hero-people.png" alt="Members training at the gym" onLoad={() => setPhoto('ok')} onError={() => setPhoto('none')}
-        className={photo === 'ok' ? 'absolute inset-x-0 bottom-0 h-[92%] w-full object-contain object-bottom' : 'hidden'} />
-      <Chip icon={Dumbbell} label="Today" value="Chest and triceps" className="left-0 top-0 hidden sm:flex" />
-      <Chip icon={Flame} label="Streak" value="12 days" className="right-0 top-[3%] hidden lg:flex" />
+    <div className="relative mx-auto flex aspect-square w-full max-w-[520px] items-center justify-center lg:max-w-none">
+      <model-viewer
+        src="https://drive.google.com/uc?export=download&id=1lFod8IXJ30WB5XRCtVt_vfQKrIh3-JmG"
+        alt="Interactive 3D Flexoryn fitness character"
+        camera-controls
+        auto-rotate
+        rotation-per-second="18deg"
+        shadow-intensity="1"
+        exposure="1"
+        environment-image="neutral"
+        interaction-prompt="auto"
+        style={{ width: '100%', height: '100%', minHeight: '320px', backgroundColor: 'transparent' }}
+        className="h-full w-full"
+      />
+      <Chip icon={Dumbbell} label="Today" value="Chest and triceps" className="absolute left-0 top-0 hidden sm:flex" />
+      <Chip icon={Flame} label="Streak" value="12 days" className="absolute right-0 top-[3%] hidden lg:flex" />
     </div>
   );
 }
