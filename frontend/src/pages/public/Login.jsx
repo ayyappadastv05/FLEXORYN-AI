@@ -103,7 +103,7 @@ export default function Login() {
           </div>
             </>
           )}
-          <p className="mt-4 text-center text-sm text-ink-400">New here? <Link to="/register" className="font-semibold text-lime-300 hover:text-ink-100">Create a client account</Link></p>
+          <p className="mt-4 text-center text-sm text-ink-400">New here? <Link to="/register" className="font-semibold text-lime-300 hover:text-ink-100">Create a member account</Link></p>
         </div>
         {config?.demo_mode && (() => {
           const account = (config.demo_accounts || []).find((a) => a.role === portal);
