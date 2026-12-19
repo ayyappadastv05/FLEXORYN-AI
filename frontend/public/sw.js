@@ -1,7 +1,7 @@
 /* Flexoryn service worker. It makes the app installable and gives a friendly offline page.
  * It deliberately never stores anything from /api/ or /media/: those responses hold personal data (progress photos, nutrition, tickets),
  * so they are always fetched live and are never kept on the device by this worker. */
-const VERSION = 'flexoryn-v3';
+const VERSION = 'flexoryn-v4';
 const SHELL = ['/offline.html', '/favicon.svg', '/icon-192.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
