@@ -210,7 +210,7 @@ export default function Landing() {
                 <Link to="/login" className="btn border border-white/20 bg-white/5 text-white hover:border-brand-500/70">SIGN IN</Link>
               </div>
             </div>
-            <HeroAthletes className="mx-auto hidden h-72 w-72 lg:block xl:h-80 xl:w-80" />
+
           </div>
         </div>
       </section>
