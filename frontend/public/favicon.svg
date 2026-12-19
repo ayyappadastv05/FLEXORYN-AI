@@ -1,6 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-<defs><clipPath id="c"><circle cx="128" cy="128" r="124"/></clipPath></defs>
-<g clip-path="url(#c)"><rect width="256" height="256" fill="#050505"/><circle cx="128" cy="128" r="121" fill="none" stroke="#C6FF00" stroke-width="8"/><svg x="10" y="10" width="236" height="236" viewBox="0 0 256 256"><g stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><clipPath id="c"><circle cx="128" cy="128" r="124"/></clipPath></defs><g clip-path="url(#c)"><rect width="256" height="256" fill="#050505"/><circle cx="128" cy="128" r="121" fill="none" stroke="#C6FF00" stroke-width="8"/><svg x="8" y="8" width="240" height="240" viewBox="0 0 256 256">
+<title id="t">Flexoryn AI fitness athletes</title>
+<defs>
+ <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E5FF65"/><stop offset=".5" stop-color="#C6FF00"/><stop offset="1" stop-color="#8FCE00"/></linearGradient>
+ <linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#333"/><stop offset="1" stop-color="#090909"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
  <!-- female ponytail and head -->
  <path fill="#171717" d="M72 48c-15 7-22 25-15 40 4 8 10 12 18 15-4 12-11 22-20 32-8 11-13 24-12 39l7 29h87l-3-32c-1-17 5-32 12-47 8-17 5-38-7-51-16-18-44-32-67-25z"/>
  <path fill="url(#lime)" filter="url(#glow)" d="M118 42c-9-23-39-31-61-16-19 13-26 39-16 60 5 10 14 17 24 20-5 14-13 24-24 35-13 13-20 30-17 47l8 35h91l-4-32c-2-19 6-35 13-51 9-20 6-45-8-61-7-8-14-15-23-21 10 3 18 11 25 21 8 12 17 18 29 20-17-14-22-37-25-57-2-15-11-25-22-29z"/>
