@@ -1,17 +1,27 @@
 import InstallPrompt from '../components/InstallPrompt.jsx';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Activity, LogOut, Menu, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 import { ROLE_LABEL, useAuth } from '../auth/AuthContext.jsx';
 import NotificationBell from './NotificationBell.jsx';
 import ThemeToggle from '../theme/ThemeToggle.jsx';
 import { cx } from '../components/ui.jsx';
 import { useFetch } from '../hooks/useApi.js';
 
+/** The Flexoryn AI mark: a speed-italic "F" (strength) with a four-point spark (the AI). Same artwork as /favicon.svg and the app icons. */
+export function LogoMark({ className }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} role="img" aria-label="Flexoryn AI">
+      <rect width="64" height="64" fill="#c3f400" />
+      <g fill="#0a0a0a"><path d="M9.51 51.00 L17.49 13.00 L47.49 13.00 L45.49 22.50 L26.00 22.50 L24.73 28.50 L38.23 28.50 L36.34 37.50 L22.84 37.50 L20.01 51.00Z"/><path d="M47.00 32.00 L48.24 38.76 L55.00 40.00 L48.24 41.24 L47.00 48.00 L45.76 41.24 L39.00 40.00 L45.76 38.76Z"/></g>
+    </svg>
+  );
+}
+
 export function Logo({ className }) {
   return (
     <Link to="/" className={cx('flex items-center gap-2.5', className)}>
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-black shadow-glow"><Activity className="h-5 w-5" /></span>
+      <LogoMark className="h-9 w-9 rounded-[10px] shadow-glow" />
       <span className="h-display text-xl tracking-wider text-ink-100">FLEXORYN <span className="text-lime-400">AI</span></span>
     </Link>
   );
