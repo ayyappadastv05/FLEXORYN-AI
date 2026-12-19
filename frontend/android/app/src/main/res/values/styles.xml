@@ -12,7 +12,8 @@
     </style>
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">#050505</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/flexoryn_athletes_round</item>
+        <!-- Keep Android's mandatory startup surface black; the full branded splash is shown by the app. -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:statusBarColor">#050505</item>
