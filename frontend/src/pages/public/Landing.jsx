@@ -53,6 +53,8 @@ function Chip({ icon: Icon, label, value, className = '' }) {
 function People() {
   const [state, setState] = useState('loading'); // loading | ready | failed
   const viewer = useRef(null);
+  // A little closer on phones so the athletes fill the frame; the desktop framing is unchanged.
+  const [dist] = useState(() => (typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches ? '80%' : '90%'));
 
   useEffect(() => {
     let alive = true;
@@ -84,9 +86,9 @@ function People() {
           auto-rotate
           auto-rotate-delay="1500"
           rotation-per-second="20deg"
-          camera-orbit="0deg 82deg 90%"
-          min-camera-orbit="auto 60deg 90%"
-          max-camera-orbit="auto 100deg 90%"
+          camera-orbit={`0deg 82deg ${dist}`}
+          min-camera-orbit={`auto 60deg ${dist}`}
+          max-camera-orbit={`auto 100deg ${dist}`}
           shadow-intensity="0"
           exposure="1"
           interaction-prompt="none"
