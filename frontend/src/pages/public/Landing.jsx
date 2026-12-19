@@ -72,6 +72,29 @@ function People() {
     return () => { el.removeEventListener('load', ok); el.removeEventListener('error', bad); };
   }, [state === 'failed']);
 
+  // Scrolling drives the workout: the man squats and the woman presses her dumbbells, one full rep every REP_PX of scroll.
+  // The motion is a baked "rep" animation inside the model that we scrub by hand; it is skipped for people who prefer reduced motion.
+  useEffect(() => {
+    const el = viewer.current;
+    if (state !== 'ready' || !el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const REP_PX = 420;
+    let raf = 0, shown = 0;
+    const target = () => 0.5 - 0.5 * Math.cos((window.scrollY / REP_PX) * Math.PI * 2);   // 0 -> 1 -> 0 as you scroll
+    const tick = () => {
+      const goal = target();
+      shown += (goal - shown) * 0.18;                                                      // ease so the movement stays smooth
+      el.currentTime = shown;
+      raf = Math.abs(goal - shown) > 0.002 ? requestAnimationFrame(tick) : 0;
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    el.animationName = 'rep';
+    el.pause();
+    el.currentTime = 0;
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, [state]);
+
   return (
     <div className="relative mx-auto flex aspect-square w-full max-w-[520px] items-center justify-center lg:max-w-none">
       {state === 'failed' ? (
