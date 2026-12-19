@@ -8,15 +8,15 @@ import ThemeToggle from '../theme/ThemeToggle.jsx';
 import { cx } from '../components/ui.jsx';
 import { useFetch } from '../hooks/useApi.js';
 
-/** Shared Flexoryn AI athlete mark used across all portal and public headers. */
+/** Shared Flexoryn athlete artwork, extracted from the user's supplied logo reference. */
 export function LogoMark({ className }) {
-  return <img src="/brand-mark.svg" className={className} alt="Flexoryn AI athlete logo" />;
+  return <img src="/flexoryn-athletes.webp" className={className} alt="Flexoryn AI athlete logo" />;
 }
 
 export function Logo({ className }) {
   return (
     <Link to="/" className={cx('flex items-center gap-2.5', className)} aria-label="Flexoryn AI home">
-      <LogoMark className="h-11 w-11 rounded-xl bg-[#050505] p-0.5 shadow-[0_0_18px_rgba(198,255,0,.18)]" />
+      <LogoMark className="h-11 w-11 rounded-xl bg-[#050505] shadow-[0_0_18px_rgba(198,255,0,.18)]" />
       <span className="h-display text-xl font-extrabold tracking-wider text-white">FLEXORYN <span className="text-[#C6FF00]">AI</span></span>
     </Link>
   );

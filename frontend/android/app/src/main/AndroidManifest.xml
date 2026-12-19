@@ -3,9 +3,9 @@
     <application
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
-        android:icon="@drawable/ic_launcher_full"
+        android:icon="@drawable/flexoryn_athletes"
         android:label="@string/app_name"
-        android:roundIcon="@drawable/ic_launcher_full"
+        android:roundIcon="@drawable/flexoryn_athletes"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
         <activity
