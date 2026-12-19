@@ -1,3 +1,4 @@
+import React from 'react';
 import { isNative } from './lib/native.js';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
