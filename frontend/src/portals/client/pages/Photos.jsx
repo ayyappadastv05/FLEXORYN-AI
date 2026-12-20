@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Camera, Lock, Plus } from 'lucide-react';
 import { api } from '../../../api/client.js';
 import { useAuth } from '../../../auth/AuthContext.jsx';
+import useAuthConfig from '../../../auth/useAuthConfig.js';
 import { useAction, useFetch } from '../../../hooks/useApi.js';
 import { Async, Button, Card, EmptyState, Note, PageHeader, Toggle, useConfirm } from '../../../components/ui.jsx';
 import { FormModal, post } from '../../../components/forms.jsx';
@@ -12,6 +13,8 @@ const TYPES = [{ value: 'front', label: 'Front' }, { value: 'side', label: 'Side
 
 export default function Photos() {
   const { user, refreshUser } = useAuth();
+  const config = useAuthConfig();
+  const isDemoAccount = Boolean(config?.demo_mode && config.demo_accounts?.some((account) => account.email?.toLowerCase() === user.email?.toLowerCase()));
   const q = useFetch('/api/progress-photos/timeline/');
   const [open, setOpen] = useState(false);
   const [confirm, dialog] = useConfirm();
@@ -38,8 +41,28 @@ export default function Photos() {
             <div className="flex items-start gap-3 text-sm text-ink-300"><Lock className="mt-0.5 h-4 w-4 shrink-0 text-lime-400" /><p>Administrators and other trainers can never open your photos. Photos are kept in private storage, not on a public link.</p></div>
           </div>
         </Card>
-        <Async q={q} isEmpty={(d) => !d.months.length} empty={<EmptyState icon={Camera} title="No photos yet" text="Take a photo every few weeks in the same light and pose. It shows change that the scale misses." action={<Button icon={Plus} onClick={() => setOpen(true)}>Add your first photo</Button>} />}>
-          {(d) => <Card padded><PhotoGallery months={d.months} onDelete={remove} /></Card>}
+        <Async q={q}>
+          {(d) => d.months?.length ? <Card padded><PhotoGallery months={d.months} onDelete={remove} /></Card> : isDemoAccount ? (
+            <Card title="Sample progress gallery" subtitle="Example photos shown only in the demo account. They are illustrative, not your personal progress.">
+              <div className="grid gap-3 sm:grid-cols-3">
+                {[
+                  { date: '01 Oct 2026', view: 'Front view', src: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=720&q=85' },
+                  { date: '01 Nov 2026', view: 'Training session', src: 'https://images.unsplash.com/photo-1534258936925-c58bed479fcb?auto=format&fit=crop&w=720&q=85' },
+                  { date: '01 Dec 2026', view: 'Strength training', src: 'https://images.unsplash.com/photo-1599058917212-d750089bc07f?auto=format&fit=crop&w=720&q=85' },
+                ].map((photo) => (
+                  <figure key={photo.date} className="overflow-hidden rounded-xl border border-navy-600/60 bg-navy-850">
+                    <img src={photo.src} alt={`Illustrative demo fitness photo: ${photo.view}`} loading="lazy" className="aspect-[3/4] w-full object-cover" />
+                    <figcaption className="flex items-center justify-between gap-2 p-3 text-xs">
+                      <span className="font-semibold text-ink-100">{photo.date}</span>
+                      <span className="rounded-full bg-brand-500/15 px-2 py-1 text-lime-300">{photo.view}</span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-ink-400">These sample images are not stored in your account and cannot be compared or deleted. Upload a real photo to start your private timeline.</p>
+              <div className="mt-4"><Button icon={Plus} onClick={() => setOpen(true)}>Add your own photo</Button></div>
+            </Card>
+          ) : <EmptyState icon={Camera} title="No photos yet" text="Take a photo every few weeks in the same light and pose. It shows change that the scale misses." action={<Button icon={Plus} onClick={() => setOpen(true)}>Add your first photo</Button>} />}
         </Async>
         <Note tone="blue" title="Photos are for you to look back on">Flexoryn does not estimate body fat or judge your body from a photo. Pair them with the measurements on your Progress page.</Note>
       </div>
