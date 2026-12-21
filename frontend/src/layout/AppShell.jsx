@@ -17,7 +17,7 @@ export function Logo({ className }) {
   return (
     <Link to="/" className={cx('flex items-center gap-2.5', className)} aria-label="Flexoryn AI home">
       <LogoMark className="h-11 w-11 rounded-xl bg-[#050505] shadow-[0_0_18px_rgba(198,255,0,.18)]" />
-      <span className="h-display text-xl font-extrabold tracking-wider text-white">FLEXORYN <span className="text-[#C6FF00]">AI</span></span>
+      <span className="h-display text-xl font-extrabold tracking-wider text-ink-100">FLEXORYN <span className="text-lime-400">AI</span></span>
     </Link>
   );
 }
@@ -71,7 +71,7 @@ export default function AppShell({ nav, children }) {
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-navy-600/60 bg-navy-900/85 px-4 py-3 backdrop-blur lg:px-8">
           <div className="flex items-center gap-3">
             <button onClick={() => setOpen(true)} className="rounded-xl p-2 text-ink-300 hover:bg-navy-700 lg:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-            <span className="h-display text-sm font-semibold text-white lg:hidden">FLEXORYN <span className="text-[#C6FF00]">AI</span></span>
+            <span className="h-display text-sm font-semibold text-ink-100 lg:hidden">FLEXORYN <span className="text-lime-400">AI</span></span>
             <span className="hidden text-sm text-ink-400 lg:block">Welcome back, <span className="font-semibold text-ink-100">{user?.full_name?.split(' ')[0]}</span></span>
           </div>
           <div className="flex items-center gap-2"><ThemeToggle /><NotificationBell /></div>
