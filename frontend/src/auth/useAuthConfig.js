@@ -8,7 +8,7 @@ export default function useAuthConfig() {
   const [config, setConfig] = useState(null);
   useEffect(() => {
     let alive = true;
-    api.get('/api/auth/config/').then((r) => alive && setConfig({ ...FALLBACK, ...r.data })).catch(() => alive && setConfig(FALLBACK));
+    api.get('/api/auth/config/').then((r) => alive && setConfig({ ...FALLBACK, ...r.data, google_client_id: r.data?.google_client_id || FALLBACK.google_client_id })).catch(() => alive && setConfig(FALLBACK));
     return () => { alive = false; };
   }, []);
   return config;
