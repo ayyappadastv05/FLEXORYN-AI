@@ -281,4 +281,4 @@ LOGGING = {'version': 1, 'disable_existing_loggers': False,
 
 
 # Google Identity Services OAuth client ID (public identifier, not a secret).
-GOOGLE_CLIENT_ID = env('GOOGLE_CLIENT_ID', default='')
+GOOGLE_CLIENT_ID = env('GOOGLE_CLIENT_ID', default='555646210630-t8igh3au71hdqpmosrrkhge039ttdhjl.apps.googleusercontent.com')
