@@ -74,7 +74,7 @@ function Session({ exercise, assignment, mode, facing, previous }) {
     finishing.current = false;
     (async () => {
       try {
-        if (mode === 'camera') cam.current = await startCamera(video.current, onFrame, { facing, modelComplexity: 1 });
+        if (mode === 'camera') cam.current = await startCamera(video.current, onFrame, { facing, modelComplexity: 0 });
         if (dead) { cam.current?.stop(); return; }
         setPhase('countdown');
       } catch (e) { if (!dead) { setError(e.message || 'Could not start.'); setPhase('setup'); } }
