@@ -14,5 +14,7 @@ for (const c of data.cases) {
   const ok = got === want
   if (!ok) { bad++; console.log('MISMATCH', c.name, '\n js    ', got, '\n python', want) } else console.log('ok  ', c.name.padEnd(22), c.expected.length, 'reps')
 }
-console.log(bad ? `${bad} mismatches` : 'JS engine == Python engine on every recorded sequence')
+const emptyFrameCounter = (await import('../frontend/src/lib/pose/engine.js')).makeCounter(data.configs[data.cases[0].exercise])
+if (emptyFrameCounter.update(0, []) !== null) { bad++; console.log('MISMATCH empty landmark frame should be ignored') }
+console.log(bad ? `${bad} mismatches` : 'JS engine == Python engine on every recorded sequence; empty frames are ignored')
 process.exit(bad ? 1 : 0)
