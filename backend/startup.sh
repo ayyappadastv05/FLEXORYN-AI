@@ -10,4 +10,4 @@ python manage.py load_exercise_library                   # starter gym exercise 
 if [ "${SEED_DEMO:-false}" = "true" ]; then python manage.py seed_demo --force --only-if-empty; fi
 # First administrator: set ADMIN_EMAIL and ADMIN_PASSWORD (and ADMIN_NAME) once; later restarts leave the account alone.
 python manage.py create_admin --skip-if-missing-env
-exec gunicorn fitnexa.wsgi --bind=0.0.0.0:${PORT:-8000} --workers=${WEB_CONCURRENCY:-3} --timeout=120 --access-logfile -
+exec gunicorn fitnexa.wsgi --bind=0.0.0.0:${PORT:-8000} --workers=${WEB_CONCURRENCY:-1} --threads=${WEB_THREADS:-2} --worker-class=gthread --timeout=120 --access-logfile -
