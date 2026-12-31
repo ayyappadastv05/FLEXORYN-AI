@@ -70,6 +70,7 @@ def test_unseen_joints_are_ignored():
     lm = engine.synth_landmarks('knee', 170)
     lm[:, 2] = 0.1
     assert rc.update(0, lm) is None and rc.smoothed is None
+    assert rc.update(1, []) is None and rc.smoothed is None
 
 
 def test_python_engine_matches_recorded_fixture():
