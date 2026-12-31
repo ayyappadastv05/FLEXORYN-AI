@@ -20,7 +20,7 @@ export const angle = (a, b, c) => {
   if (n < 1e-9) return 180
   return (Math.acos(Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / n))) * 180) / Math.PI
 }
-const vis = (lm, i) => (lm[i] && lm[i].length > 2 ? lm[i][2] : 1)
+const vis = (lm, i) => (lm && lm[i] && lm[i].length > 2 ? lm[i][2] : 0)
 const seen = (lm, ...ids) => ids.every((i) => vis(lm, i) >= MIN_VISIBILITY)
 const mean = (xs) => { const v = xs.filter((x) => x != null); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : null }
 
