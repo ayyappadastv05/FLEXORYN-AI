@@ -38,6 +38,10 @@ def angle(a, b, c):
 
 
 def _vis(lm, i):
+    # Missing landmarks are not visible. Treating them as visible used to let an empty
+    # camera frame reach angle(), where indexing an absent joint could crash the session.
+    if lm is None or i >= len(lm) or lm[i] is None:
+        return 0.0
     return float(lm[i][2]) if len(lm[i]) > 2 else 1.0
 
 
