@@ -23,7 +23,7 @@ function loadScript() {
   })
 }
 
-export function loadPose(modelComplexity = 1) {
+export function loadPose(modelComplexity = 0) {
   if (loading) return loading
   loading = (async () => {
     await loadScript()
@@ -50,8 +50,15 @@ export async function startCamera(video, onFrame, { facing = 'user', modelComple
   video.srcObject = stream
   video.muted = true
   video.playsInline = true
-  await video.play()
-  const pose = await loadPose(modelComplexity)
+  let pose
+  try {
+    await video.play()
+    pose = await loadPose(modelComplexity)
+  } catch (e) {
+    stream.getTracks().forEach((track) => track.stop())
+    video.srcObject = null
+    throw e
+  }
   let stopped = false, t0 = null
   pose.onResults((res) => {
     if (stopped) return
@@ -62,9 +69,17 @@ export async function startCamera(video, onFrame, { facing = 'user', modelComple
     const raw = res.poseLandmarks ? res.poseLandmarks.map((p) => [p.x, p.y, p.visibility ?? 0]) : null
     onFrame(now - t0, raw ? raw.map(([x, y, v]) => [x * aspect, y, v]) : null, raw)
   })
+  const minFrameInterval = 1000 / 15
+  let lastSentAt = 0
   const loop = async () => {
     while (!stopped) {
-      if (video.readyState >= 2) { try { await pose.send({ image: video }) } catch { /* a dropped frame is fine */ } }
+      if (video.readyState >= 2) {
+        const now = performance.now()
+        if (now - lastSentAt >= minFrameInterval) {
+          lastSentAt = now
+          try { await pose.send({ image: video }) } catch { /* a dropped frame is fine */ }
+        }
+      }
       await new Promise((r) => (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(() => r()) : requestAnimationFrame(() => r())))
     }
   }
